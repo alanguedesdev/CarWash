@@ -186,3 +186,50 @@ test("loja libera a escova com 160 XP e a lavadora após alcançar 250 XP", () =
   assert.equal(career.stats.balance, 80);
   assert.equal(career.getUpgradeBonuses().rinseRadiusMultiplier, 1.3);
 });
+
+
+test("porcentagem contabiliza a sujeira removida sem exigir flanela", () => {
+  const model = createTestVehicle();
+  const progressUpdates = [];
+  const effects = new SurfaceEffects({ onProgress: (progress) => progressUpdates.push(progress) });
+
+  try {
+    assert.equal(effects.attachModel(model), true);
+    const mark = effects.dirtMarks[0];
+    const point = mark.position.clone();
+    const normal = mark.normal.clone();
+    const mesh = mark.mesh;
+    const hit = {
+      object: mesh,
+      point: mesh.localToWorld(point.clone()),
+      face: { normal: normal.clone() },
+    };
+
+    const initial = effects.getProgress();
+    assert.equal(initial.percent, 0);
+
+    effects.applyTool(hit, "water");
+    effects.applyTool(hit, "soap");
+    effects.applyTool(hit, "sponge");
+    effects.applyTool(hit, "water");
+
+    const afterRinse = effects.getProgress();
+    assert.ok(afterRinse.cleaned > 0, "a sujeira removida deve ser contabilizada sem secagem");
+    assert.ok(afterRinse.percent > 0, "a porcentagem deve aumentar após remover sujeira");
+    assert.equal(afterRinse.percent, Math.round(afterRinse.cleaned / afterRinse.total * 100));
+
+    const progressBeforeCloth = afterRinse.percent;
+    effects.applyTool(hit, "cloth");
+    assert.equal(effects.getProgress().percent, progressBeforeCloth, "a flanela não altera a porcentagem");
+
+    assert.ok(progressUpdates.some((progress) => progress.percent > 0), "a interface deve receber atualização quando a sujeira for removida");
+  } finally {
+    effects.dispose();
+    model.traverse((object) => {
+      if (object.isMesh) {
+        object.geometry.dispose();
+        object.material.dispose();
+      }
+    });
+  }
+});
