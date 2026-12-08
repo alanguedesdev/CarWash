@@ -154,6 +154,9 @@ test("sequência água, sabão, bucha e enxágue conclui a limpeza de uma regiã
 
   try {
     assert.equal(effects.attachModel(model), true);
+    // Usa a progressão determinística das amostras de demonstração para
+    // testar a regra da barra sem depender dos limiares visuais do shader.
+    effects.demoWashPreset = true;
     const mark = effects.dirtMarks[0];
     const point = mark.position.clone();
     const normal = mark.normal.clone();
