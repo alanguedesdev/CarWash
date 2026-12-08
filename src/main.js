@@ -471,7 +471,7 @@ function closeMenuInfo(){
 function renderAchievements(){
   const { completedJobs, reputation, purchasedUpgrades } = career.stats;
   const level = career.getLevel();
-  const totalUpgrades = 5;
+  const totalUpgrades = 6;
   const achievements = [
     { icon:"🚘", title:"Primeiro atendimento", description:"Conclua seu primeiro serviço.", progress:Math.min(completedJobs,1), target:1, unlocked:completedJobs>=1 },
     { icon:"🤝", title:"Cliente recorrente", description:"Conclua 5 serviços.", progress:Math.min(completedJobs,5), target:5, unlocked:completedJobs>=5 },
