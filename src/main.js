@@ -363,7 +363,7 @@ hud.innerHTML = `
       <p class="completion-eyebrow">LAVA-JATO · MISSÃO 01</p>
       <h2 id="mission-complete-title">Carro impecável!</h2>
       <p class="completion-copy" id="completion-copy">Seu cliente vai receber o veículo limpo, sem espuma e brilhando.</p>
-      <div class="completion-rating"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+      <div class="completion-rating" aria-label="Avaliação de cinco estrelas">${Array.from({ length: 5 }, () => '<img src="./images/icons/star.svg" alt="" aria-hidden="true">').join("")}</div>
       <div class="completion-reward"><span>Recompensa da missão</span><strong>R$ 80,00</strong></div>
       <button id="claim-reward" type="button">Receber recompensa</button>
       <p id="completion-note" class="completion-note">Lavagem completa finalizada.</p>
@@ -671,6 +671,7 @@ function setTool(tool) {
       sponge: "Bucha: esfregue a espuma; a água remove a sujeira.",
       cloth: "Flanela: passe sobre a lataria para secar somente a região desejada.",
       brush: "Escova profissional selecionada. O equipamento está desbloqueado; sua ação de escovação será implementada em uma etapa futura.",
+      pressure: "Lavadora de pressão: enxágue o veículo com jatos de água.",
     };
 
     setMessage(texts[tool]);
