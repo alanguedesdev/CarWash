@@ -110,6 +110,44 @@ test("nova lavagem inicia 100% suja e distribui sujeira pelas partes do veículo
   }
 });
 
+test("amostragem distribui a sujeira pela área real das superfícies laterais", () => {
+  const model = createTestVehicle();
+  const effects = new SurfaceEffects();
+
+  try {
+    assert.equal(effects.attachModel(model), true);
+    assert.equal(effects.totalDirt, 90);
+
+    // A face lateral +Z do corpo tem área conhecida de 2,2 x 0,65.
+    const body = model.children.find((mesh) => mesh.name === "Body");
+    const surface = effects.surfaces.get(body.uuid);
+    const lateralArea = effects.calculateMeshSurfaceArea(
+      new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.65), new THREE.MeshBasicMaterial()),
+      new THREE.Matrix4()
+    );
+    assert.ok(lateralArea > 1.42 && lateralArea < 1.44);
+
+    const lateralSamples = effects.dirtMarks.filter((mark) =>
+      mark.mesh === body && mark.normal.z > 0.99
+    ).length;
+    const lateralShare = lateralSamples / effects.totalDirt;
+
+    assert.ok(
+      lateralShare >= 0.10 && lateralShare <= 0.27,
+      `uma face lateral deve receber amostras proporcionais à sua área; recebeu ${lateralSamples}/${effects.totalDirt} (${Math.round(lateralShare * 100)}%)`
+    );
+    assert.ok(surface.area > 0, "a área física da malha deve ser positiva");
+  } finally {
+    effects.dispose();
+    model.traverse((object) => {
+      if (object.isMesh) {
+        object.geometry.dispose();
+        object.material.dispose();
+      }
+    });
+  }
+});
+
 test("sequência água, sabão, bucha e enxágue conclui a limpeza de uma região", () => {
   const model = createTestVehicle();
   const effects = new SurfaceEffects();
