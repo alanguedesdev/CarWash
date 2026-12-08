@@ -164,10 +164,16 @@ test("loja libera a escova com 160 XP e a lavadora após alcançar 250 XP", () =
   career.onUpgradeChange = () => {};
 
   assert.equal(career.getLevel().xp, 160);
+  const cloth = career.purchaseUpgrade("drying-cloth");
+  assert.equal(cloth.ok, true);
+  assert.equal(career.stats.balance, 450);
+  assert.deepEqual(career.stats.purchasedUpgrades, ["drying-cloth"]);
+  assert.equal(career.getUpgradeBonuses().dryingClothUnlocked, true);
+
   const brush = career.purchaseUpgrade("professional-brush");
   assert.equal(brush.ok, true);
-  assert.equal(career.stats.balance, 380);
-  assert.deepEqual(career.stats.purchasedUpgrades, ["professional-brush"]);
+  assert.equal(career.stats.balance, 330);
+  assert.deepEqual(career.stats.purchasedUpgrades, ["drying-cloth", "professional-brush"]);
   assert.equal(career.getUpgradeBonuses().cleaningRadiusMultiplier, 1.3);
 
   const pressureTooEarly = career.purchaseUpgrade("pressure-washer");
@@ -177,6 +183,6 @@ test("loja libera a escova com 160 XP e a lavadora após alcançar 250 XP", () =
   career.stats.completedJobs = 4; // 4 serviços = 320 XP.
   const pressure = career.purchaseUpgrade("pressure-washer");
   assert.equal(pressure.ok, true);
-  assert.equal(career.stats.balance, 130);
+  assert.equal(career.stats.balance, 80);
   assert.equal(career.getUpgradeBonuses().rinseRadiusMultiplier, 1.3);
 });
