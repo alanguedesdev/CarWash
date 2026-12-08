@@ -1,7 +1,7 @@
 const STORAGE_KEY = "carwash-business-progress-v1";
 
 const UPGRADES = [
-  { id: "drying-cloth", name: "Flanelinha de secagem", icon: "🧻", price: 50, requiredXp: 0, description: "Libera a flanela para remover a água da lataria onde você quiser.", effect: "Secagem manual e localizada" },
+  { id: "drying-cloth", name: "Flanelinha de secagem", icon: "🧣", price: 50, requiredXp: 0, description: "Libera a flanela para remover a água da lataria onde você quiser.", effect: "Secagem manual e localizada" },
   { id: "professional-brush", name: "Escova profissional", icon: "🪥", price: 120, requiredXp: 100, description: "Aumenta em 30% a área alcançada pela bucha.", effect: "Alcance da limpeza +30%" },
   { id: "pressure-washer", name: "Lavadora de pressão", icon: "🚿", price: 250, requiredXp: 250, description: "Aumenta em 30% a área alcançada pelo enxágue.", effect: "Alcance do enxágue +30%" },
   { id: "second-bay", name: "Segundo box de lavagem", icon: "🏗️", price: 450, requiredXp: 450, description: "Melhora a estrutura e aumenta em 15% a recompensa dos serviços.", effect: "Recompensa por serviço +15%" },
