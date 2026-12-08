@@ -222,6 +222,13 @@ export default class ProceduralWashMaterial {
                 this.fadeIndices.add(axis * TEXTURE_SIZE * TEXTURE_SIZE + fadeIndex);
               }
             }
+          } else if (tool === "cloth") {
+            if (data[offset + 1] > 0) {
+              data[offset + 1] = 0;
+              fadeStarts[fadeIndex] = -1;
+              this.fadeIndices.delete(axis * TEXTURE_SIZE * TEXTURE_SIZE + fadeIndex);
+              changed = true;
+            }
           } else if (tool === "soap") {
             if (data[offset + 1] > 12 && data[offset + 2] < strength) {
               data[offset + 2] = strength;

@@ -290,6 +290,12 @@ hud.innerHTML = `
       <span class="tool-cost">Básica</span>
     </button>
 
+    <button class="tool-button locked" data-tool="cloth" type="button">
+      <span class="tool-icon">🧻</span>
+      <span class="tool-name">Flanela</span>
+      <span class="tool-cost">Bloqueada</span>
+    </button>
+
     <button class="tool-button locked" data-tool="brush" type="button">
       <span class="tool-icon">🪥</span>
       <span class="tool-name">Escova</span>
@@ -376,6 +382,11 @@ prepareDemoCareer();
 const career = new CareerSystem(hud, {
   onUpgradeChange: (bonuses) => {
     surfaceEffects?.setUpgradeBonuses(bonuses);
+    const clothButton = hud.querySelector('[data-tool="cloth"]');
+    const clothUnlocked = bonuses.dryingClothUnlocked;
+    clothButton?.classList.toggle("locked", !clothUnlocked);
+    const clothStatus = clothButton?.querySelector(".tool-cost");
+    if (clothStatus) clothStatus.textContent = clothUnlocked ? "Adquirida" : "Bloqueada";
     const brushButton = hud.querySelector('[data-tool="brush"]');
     const brushUnlocked = bonuses.cleaningRadiusMultiplier > 1;
     brushButton?.classList.toggle("locked", !brushUnlocked);
@@ -460,7 +471,7 @@ function closeMenuInfo(){
 function renderAchievements(){
   const { completedJobs, reputation, purchasedUpgrades } = career.stats;
   const level = career.getLevel();
-  const totalUpgrades = 5;
+  const totalUpgrades = 6;
   const achievements = [
     { icon:"🚘", title:"Primeiro atendimento", description:"Conclua seu primeiro serviço.", progress:Math.min(completedJobs,1), target:1, unlocked:completedJobs>=1 },
     { icon:"🤝", title:"Cliente recorrente", description:"Conclua 5 serviços.", progress:Math.min(completedJobs,5), target:5, unlocked:completedJobs>=5 },
@@ -644,6 +655,7 @@ function setTool(tool) {
     water: "💦",
     soap: "🫧",
     sponge: "🧽",
+    cloth: "🧻",
     brush: "🪥",
   };
 
@@ -656,6 +668,7 @@ function setTool(tool) {
       water: "Água: molhe e enxágue o veículo.",
       soap: "Sabão: aplique espuma na lataria.",
       sponge: "Bucha: esfregue a espuma; a água remove a sujeira.",
+      cloth: "Flanela: passe sobre a lataria para secar somente a região desejada.",
       brush: "Escova profissional selecionada. O equipamento está desbloqueado; sua ação de escovação será implementada em uma etapa futura.",
     };
 
@@ -711,6 +724,14 @@ function useTool(event) {
         ? "A água removeu a sujeira esfregada e o sabão desta região. Continue nas outras partes."
         : "Região molhada/enxaguada. Aplique sabão, esfregue com a bucha e enxágue para remover a sujeira.");
     }
+    return;
+  }
+
+  if (selectedTool === "cloth") {
+    const dried = surfaceEffects.applyTool(hit, "cloth");
+    setMessage(dried
+      ? "Flanela passada! A lataria está seca nesta região. Continue onde preferir."
+      : "Esta região já está seca.");
     return;
   }
 
