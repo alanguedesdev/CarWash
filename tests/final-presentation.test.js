@@ -199,14 +199,19 @@ test("porcentagem contabiliza a sujeira removida sem exigir flanela", () => {
     const point = mark.position.clone();
     const normal = mark.normal.clone();
     const mesh = mark.mesh;
+    const hit = {
+      object: mesh,
+      point: mesh.localToWorld(point.clone()),
+      face: { normal: normal.clone() },
+    };
 
     const initial = effects.getProgress();
     assert.equal(initial.percent, 0);
 
-    effects.applyToolAtPoint(mesh, point, normal, "water", 0.62);
-    effects.applyToolAtPoint(mesh, point, normal, "soap", 0.62);
-    effects.applyToolAtPoint(mesh, point, normal, "sponge", 0.62);
-    effects.applyToolAtPoint(mesh, point, normal, "water", 0.62);
+    effects.applyTool(hit, "water");
+    effects.applyTool(hit, "soap");
+    effects.applyTool(hit, "sponge");
+    effects.applyTool(hit, "water");
 
     const afterRinse = effects.getProgress();
     assert.ok(afterRinse.cleaned > 0, "a sujeira removida deve ser contabilizada sem secagem");
@@ -214,7 +219,7 @@ test("porcentagem contabiliza a sujeira removida sem exigir flanela", () => {
     assert.equal(afterRinse.percent, Math.round(afterRinse.cleaned / afterRinse.total * 100));
 
     const progressBeforeCloth = afterRinse.percent;
-    effects.applyToolAtPoint(mesh, point, normal, "cloth", 0.62);
+    effects.applyTool(hit, "cloth");
     assert.equal(effects.getProgress().percent, progressBeforeCloth, "a flanela não altera a porcentagem");
 
     assert.ok(progressUpdates.some((progress) => progress.percent > 0), "a interface deve receber atualização quando a sujeira for removida");
