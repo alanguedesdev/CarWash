@@ -1,9 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile, access } from "node:fs/promises";
-import { join } from "node:path";
-
-const root = new URL("../", import.meta.url);
 const main = await readFile(new URL("../src/main.js", import.meta.url), "utf8");
 const career = await readFile(new URL("../src/systems/CareerSystem.js", import.meta.url), "utf8");
 const css = await readFile(new URL("../style.css", import.meta.url), "utf8");
