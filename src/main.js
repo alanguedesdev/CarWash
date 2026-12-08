@@ -4,7 +4,7 @@ import SurfaceEffects from "./systems/SurfaceEffects.js";
 import CareerSystem from "./systems/CareerSystem.js";
 import SceneManager from "./systems/SceneManager.js";
 import { CUSTOMERS } from "./data/customers.js";
-import { DEMO_PRESENTATION_MODE, prepareDemoCareer, applyDemoWashPreset } from "./config/DemoPresentationPreset.js";
+import { prepareDemoCareer } from "./config/DemoPresentationPreset.js";
 import "./../style.css";
 
 const root = document.querySelector("#game");
@@ -587,11 +587,11 @@ async function acceptCustomerService(){
   claimRewardButton.textContent="Receber recompensa";
   completionNote.textContent="Lavagem completa finalizada.";
   setTool(null);
-  const attached=surfaceEffects.attachModel(carModel,{demoWashRegion:DEMO_PRESENTATION_MODE});
+  const attached=surfaceEffects.attachModel(carModel);
   if(!attached) {
     showLoadError("Não foi possível preparar a lavagem deste serviço.");
   } else {
-    applyDemoWashPreset(surfaceEffects);
+    
     updateMission(surfaceEffects.getProgress());
     setMessage("Serviço aceito! Selecione uma ferramenta para começar.");
   }
@@ -794,7 +794,7 @@ function loadCar() {
       });
       surfaceEffects.setUpgradeBonuses(career.getUpgradeBonuses());
 
-      const attached = surfaceEffects.attachModel(carModel, { demoWashRegion: DEMO_PRESENTATION_MODE });
+      const attached = surfaceEffects.attachModel(carModel);
 
       if (!attached) {
         showLoadError(
@@ -804,7 +804,7 @@ function loadCar() {
       }
 
       loadError.style.display = "none";
-      applyDemoWashPreset(surfaceEffects);
+      
       updateMission(surfaceEffects.getProgress());
       setMessage("Selecione uma ferramenta para começar a lavagem.");
 
