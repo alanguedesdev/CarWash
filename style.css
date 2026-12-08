@@ -3418,7 +3418,7 @@ body {
 
 /* Ícones SVG locais: aparência consistente entre Windows e navegadores. */
 .tool-icon,.car-symbol,.menu-brand-icon,.menu-quick-actions button span,.menu-feature-row span,.completion-sparkle,.purchase-toast-sparkle,.purchase-toast-icon,.achievement-card-icon,.business-stat-icon,.shop-item-icon{display:inline-flex;align-items:center;justify-content:center}
-.tool-icon img{width:27px;height:27px;display:block;object-fit:contain}
+.tool-icon img{width:27px;height:27px;display:block;object-fit:contain;filter:brightness(0) invert(1)}
 .car-symbol img{width:30px;height:30px;display:block}
 .menu-brand-icon img{width:19px;height:19px;display:block;filter:brightness(0) saturate(100%) invert(88%) sepia(28%) saturate(526%) hue-rotate(344deg) brightness(103%)}
 .menu-feature-row span{display:inline-flex;align-items:center;gap:5px}
@@ -3426,9 +3426,9 @@ body {
 .menu-quick-actions button span img{width:27px;height:27px;display:block;filter:brightness(0) invert(1)}
 #tool-cursor{width:40px;height:40px}
 #tool-cursor img{width:38px;height:38px;display:block}
-.completion-sparkle img,.purchase-toast-sparkle img{width:40px;height:40px;display:block}
+.completion-sparkle img,.purchase-toast-sparkle img{width:40px;height:40px;display:block;filter:brightness(0) saturate(100%) invert(76%) sepia(44%) saturate(572%) hue-rotate(3deg) brightness(103%)}
 .purchase-toast-icon img{width:27px;height:27px;display:block}
-.business-stat-icon img{width:21px;height:21px;display:block}
+.business-stat-icon img{width:21px;height:21px;display:block;filter:brightness(0) invert(1)}
 .shop-item-icon img{width:27px;height:27px;display:block}
 .shop-open-button img{width:17px;height:17px;vertical-align:middle;margin-right:5px}
 .achievement-card-icon img{width:28px;height:28px;display:block}
