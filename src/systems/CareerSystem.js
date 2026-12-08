@@ -1,51 +1,12 @@
 const STORAGE_KEY = "carwash-business-progress-v1";
 
 const UPGRADES = [
-  {
-    id: "professional-brush",
-    name: "Escova profissional",
-    icon: "🪥",
-    price: 120,
-    requiredXp: 100,
-    description: "Aumenta em 30% a área alcançada pela bucha.",
-    effect: "Alcance da limpeza +30%",
-  },
-  {
-    id: "pressure-washer",
-    name: "Lavadora de pressão",
-    icon: "🚿",
-    price: 250,
-    requiredXp: 250,
-    description: "Aumenta em 30% a área alcançada pelo enxágue.",
-    effect: "Alcance do enxágue +30%",
-  },
-  {
-    id: "second-bay",
-    name: "Segundo box de lavagem",
-    icon: "🏗️",
-    price: 450,
-    requiredXp: 450,
-    description: "Melhora a estrutura e aumenta em 15% a recompensa dos serviços.",
-    effect: "Recompensa por serviço +15%",
-  },
-  {
-    id: "support-team",
-    name: "Equipe de apoio",
-    icon: "👥",
-    price: 700,
-    requiredXp: 700,
-    description: "Uma equipe mais preparada aumenta em 25% a receita dos serviços.",
-    effect: "Recompensa por serviço +25%",
-  },
-  {
-    id: "business-expansion",
-    name: "Expansão do lava-jato",
-    icon: "🏆",
-    price: 1000,
-    requiredXp: 1000,
-    description: "Consolida o negócio e aumenta em 35% a receita dos serviços.",
-    effect: "Recompensa por serviço +35%",
-  },
+  { id: "drying-cloth", name: "Flanelinha de secagem", icon: "🧻", price: 50, requiredXp: 0, description: "Libera a flanela para remover a água da lataria onde você quiser.", effect: "Secagem manual e localizada" },
+  { id: "professional-brush", name: "Escova profissional", icon: "🪥", price: 120, requiredXp: 100, description: "Aumenta em 30% a área alcançada pela bucha.", effect: "Alcance da limpeza +30%" },
+  { id: "pressure-washer", name: "Lavadora de pressão", icon: "🚿", price: 250, requiredXp: 250, description: "Aumenta em 30% a área alcançada pelo enxágue.", effect: "Alcance do enxágue +30%" },
+  { id: "second-bay", name: "Segundo box de lavagem", icon: "🏗️", price: 450, requiredXp: 450, description: "Melhora a estrutura e aumenta em 15% a recompensa dos serviços.", effect: "Recompensa por serviço +15%" },
+  { id: "support-team", name: "Equipe de apoio", icon: "👥", price: 700, requiredXp: 700, description: "Uma equipe mais preparada aumenta em 25% a receita dos serviços.", effect: "Recompensa por serviço +25%" },
+  { id: "business-expansion", name: "Expansão do lava-jato", icon: "🏆", price: 1000, requiredXp: 1000, description: "Consolida o negócio e aumenta em 35% a receita dos serviços.", effect: "Recompensa por serviço +35%" },
 ];
 
 const LEVELS = [
@@ -195,6 +156,7 @@ export default class CareerSystem {
   getUpgradeBonuses() {
     const purchased = this.stats.purchasedUpgrades;
     return {
+      dryingClothUnlocked: purchased.includes("drying-cloth"),
       cleaningRadiusMultiplier: purchased.includes("professional-brush") ? 1.3 : 1,
       rinseRadiusMultiplier: purchased.includes("pressure-washer") ? 1.3 : 1,
       rewardMultiplier:
