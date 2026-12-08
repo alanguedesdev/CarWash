@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { CUSTOMERS } from "../src/data/customers.js";
-import { CUSTOMER_AVATARS_BY_GENDER, getCustomerAvatar } from "../src/data/customerPresentation.js";
+import { CUSTOMER_AVATARS_BY_GENDER, getCustomerAvatar, setCustomerAvatarImages } from "../src/data/customerPresentation.js";
 
 const MALE_CUSTOMERS = CUSTOMERS.filter((customer) => customer.gender === "male");
 const FEMALE_CUSTOMERS = CUSTOMERS.filter((customer) => customer.gender === "female");
@@ -42,4 +42,21 @@ test("a seleção continua aleatória dentro do grupo correto", () => {
 
 test("cliente sem gênero não recebe avatar arbitrário", () => {
   assert.throws(() => getCustomerAvatar({ id: "sem-genero" }, () => 0), /Gênero inválido/);
+});
+
+
+test("tela de lavagem e diálogo recebem exatamente o mesmo retrato do cliente", () => {
+  const missionAvatar = { src: "", alt: "" };
+  const dialogueAvatar = { src: "", alt: "" };
+  const customer = FEMALE_CUSTOMERS.find((item) => item.id === "patricia");
+  const avatarFile = getCustomerAvatar(customer, () => 0.75);
+  const avatarUrl = "/characters/" + avatarFile;
+  const alt = "Retrato de " + customer.name;
+
+  setCustomerAvatarImages({ mission: missionAvatar, dialogue: dialogueAvatar }, avatarUrl, alt);
+
+  assert.equal(missionAvatar.src, dialogueAvatar.src);
+  assert.equal(missionAvatar.src, avatarUrl);
+  assert.equal(missionAvatar.alt, alt);
+  assert.equal(dialogueAvatar.alt, alt);
 });
