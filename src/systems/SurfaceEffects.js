@@ -256,6 +256,9 @@ export default class SurfaceEffects {
     }
 
     const { mesh, point, normal } = target;
+    // A barra representa somente sujeira efetivamente removida. Alterações
+    // visuais de água, sabão, espuma ou flanela não podem alterar seu cálculo.
+    const cleanedBefore = this.dirtMarks.filter((mark) => mark.removed).length;
     const baseRadius = tool === "water"
       ? WATER_RADIUS * this.rinseRadiusMultiplier
       : RADIUS * (tool === "sponge" ? this.cleaningRadiusMultiplier : 1);
@@ -273,8 +276,9 @@ export default class SurfaceEffects {
     }
 
     this.lastBrushHit = { mesh, point: point.clone(), normal: normal.clone(), tool };
-    if (changed) {
-      this.cleanedDirt = this.dirtMarks.filter((mark) => mark.removed).length;
+    const cleanedAfter = this.dirtMarks.filter((mark) => mark.removed).length;
+    this.cleanedDirt = cleanedAfter;
+    if (cleanedAfter !== cleanedBefore) {
       this.onProgress(this.getProgress());
     }
     return changed;
