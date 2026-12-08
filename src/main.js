@@ -4,7 +4,7 @@ import SurfaceEffects from "./systems/SurfaceEffects.js";
 import CareerSystem from "./systems/CareerSystem.js";
 import SceneManager from "./systems/SceneManager.js";
 import { CUSTOMERS } from "./data/customers.js";
-import { getCustomerAvatar } from "./data/customerPresentation.js";
+import { getCustomerAvatar, setCustomerAvatarImages } from "./data/customerPresentation.js";
 import { prepareDemoCareer } from "./config/DemoPresentationPreset.js";
 import "./../style.css";
 
@@ -562,7 +562,7 @@ function nextCustomer() {
 let dialogueLine = 0;
 let currentCustomer = null;
 let currentCustomerAvatar = null;
-function updateCustomer(){customerNameLabel.textContent=currentCustomer.name;customerSubtitleLabel.textContent=currentCustomer.age+" anos · "+currentCustomer.occupation;customerRequestLabel.textContent="“"+currentCustomer.request+"”";dialogueTitle.textContent=currentCustomer.name+" chegou!";currentCustomerAvatar=getCustomerAvatar(currentCustomer);const avatarUrl=import.meta.env.BASE_URL+"characters/"+currentCustomerAvatar;dialoguePortrait.src=avatarUrl;dialoguePortrait.alt="Ilustração de "+currentCustomer.name;missionCustomerAvatar.src=avatarUrl;missionCustomerAvatar.alt="Retrato de "+currentCustomer.name;}
+function updateCustomer(){customerNameLabel.textContent=currentCustomer.name;customerSubtitleLabel.textContent=currentCustomer.age+" anos · "+currentCustomer.occupation;customerRequestLabel.textContent="“"+currentCustomer.request+"”";dialogueTitle.textContent=currentCustomer.name+" chegou!";currentCustomerAvatar=getCustomerAvatar(currentCustomer);const avatarUrl=import.meta.env.BASE_URL+"characters/"+currentCustomerAvatar;setCustomerAvatarImages({mission:missionCustomerAvatar,dialogue:dialoguePortrait},avatarUrl,"Retrato de "+currentCustomer.name);}
 function showDialogue(){dialogueText.textContent=currentCustomer.lines[dialogueLine];const last=dialogueLine===currentCustomer.lines.length-1;dialogueNextButton.hidden=last;acceptServiceButton.hidden=!last;declineServiceButton.hidden=!last;}
 function advanceDialogue(){if(dialogueLine<currentCustomer.lines.length-1){dialogueLine++;showDialogue();}}
 async function openCustomerDialogue(){if(activeScene!=="menu")return;playGameButton.disabled=true;currentCustomer=nextCustomer();await transitionTo("dialogue","Um cliente está chegando...");mainMenu.hidden=true;customerDialogue.hidden=false;dialogueLine=0;updateCustomer();showDialogue();playGameButton.disabled=false;}
