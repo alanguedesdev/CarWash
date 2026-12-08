@@ -4,6 +4,7 @@ import SurfaceEffects from "./systems/SurfaceEffects.js";
 import CareerSystem from "./systems/CareerSystem.js";
 import SceneManager from "./systems/SceneManager.js";
 import { CUSTOMERS } from "./data/customers.js";
+import { getCustomerAvatar } from "./data/customerPresentation.js";
 import { prepareDemoCareer } from "./config/DemoPresentationPreset.js";
 import "./../style.css";
 
@@ -446,14 +447,6 @@ const completionActions = hud.querySelector("#completion-actions");
 const returnToMenuButton = hud.querySelector("#return-to-menu");
 const nextWashButton = hud.querySelector("#next-wash");
 const mainMenu=hud.querySelector("#main-menu"),playGameButton=hud.querySelector("#play-game"),menuProgress=hud.querySelector("#menu-progress"),menuInfoPanel=hud.querySelector("#menu-info-panel"),menuInfoTitle=hud.querySelector("#menu-info-title"),menuInfoContent=hud.querySelector("#menu-info-content"),customerDialogue=hud.querySelector("#customer-dialogue"),dialogueTitle=hud.querySelector("#dialogue-title"),dialogueText=hud.querySelector("#dialogue-text"),dialoguePortrait=hud.querySelector("#dialogue-portrait"),dialogueNextButton=hud.querySelector("#dialogue-next"),acceptServiceButton=hud.querySelector("#accept-service"),declineServiceButton=hud.querySelector("#decline-service"),customerNameLabel=hud.querySelector(".customer-details strong"),customerSubtitleLabel=hud.querySelector(".customer-details > span"),customerRequestLabel=hud.querySelector(".customer-request");
-// Assets da conversa: os quatro SVGs novos são reutilizados pelo catálogo inteiro.
-const CUSTOMER_AVATARS = {
-  rafael: "gemini-svg (3).svg",
-  mariana: "gemini-svg (2).svg",
-  lucas: "gemini-svg (1).svg",
-  helena: "gemini-svg.svg",
-};
-const DEFAULT_CUSTOMER_AVATARS = Object.values(CUSTOMER_AVATARS);
 // Background SVG da tela de diálogo: public/images/fundo-svg.svg
 const dialogueBackgroundUrl = `${import.meta.env.BASE_URL}images/fundo-svg.svg`;
 customerDialogue.style.setProperty("--dialogue-background-image", `url("${dialogueBackgroundUrl}")`);
@@ -570,7 +563,7 @@ function nextCustomer() {
 }
 let dialogueLine = 0;
 let currentCustomer = null;
-function updateCustomer(){customerNameLabel.textContent=currentCustomer.name;customerSubtitleLabel.textContent=currentCustomer.age+" anos · "+currentCustomer.occupation;customerRequestLabel.textContent="“"+currentCustomer.request+"”";dialogueTitle.textContent=currentCustomer.name+" chegou!";const avatarFile = currentCustomer.avatarSvg || CUSTOMER_AVATARS[currentCustomer.id] || DEFAULT_CUSTOMER_AVATARS[Math.abs(currentCustomer.id.split("").reduce((sum,char)=>sum+char.charCodeAt(0),0)) % DEFAULT_CUSTOMER_AVATARS.length];dialoguePortrait.src=import.meta.env.BASE_URL+"characters/"+avatarFile;dialoguePortrait.alt="Ilustração de "+currentCustomer.name;}
+function updateCustomer(){customerNameLabel.textContent=currentCustomer.name;customerSubtitleLabel.textContent=currentCustomer.age+" anos · "+currentCustomer.occupation;customerRequestLabel.textContent="“"+currentCustomer.request+"”";dialogueTitle.textContent=currentCustomer.name+" chegou!";const avatarFile=getCustomerAvatar(currentCustomer);dialoguePortrait.src=import.meta.env.BASE_URL+"characters/"+avatarFile;dialoguePortrait.alt="Ilustração de "+currentCustomer.name;}
 function showDialogue(){dialogueText.textContent=currentCustomer.lines[dialogueLine];const last=dialogueLine===currentCustomer.lines.length-1;dialogueNextButton.hidden=last;acceptServiceButton.hidden=!last;declineServiceButton.hidden=!last;}
 function advanceDialogue(){if(dialogueLine<currentCustomer.lines.length-1){dialogueLine++;showDialogue();}}
 async function openCustomerDialogue(){if(activeScene!=="menu")return;playGameButton.disabled=true;currentCustomer=nextCustomer();await transitionTo("dialogue","Um cliente está chegando...");mainMenu.hidden=true;customerDialogue.hidden=false;dialogueLine=0;updateCustomer();showDialogue();playGameButton.disabled=false;}
