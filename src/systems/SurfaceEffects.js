@@ -71,8 +71,9 @@ export default class SurfaceEffects {
       if (!geometry.boundingBox) geometry.computeBoundingBox();
       const size = new THREE.Vector3();
       geometry.boundingBox.getSize(size);
-      const area = size.x * size.y + size.x * size.z + size.y * size.z;
-      if (size.length() > 0.001 && area > 0.002) candidates.push({ mesh, area });
+      const meshToModel = new THREE.Matrix4().copy(model.matrixWorld).invert().multiply(mesh.matrixWorld);
+      const area = this.calculateMeshSurfaceArea(mesh, meshToModel);
+      if (size.length() > 0.001 && area > 0.000001) candidates.push({ mesh, area, meshToModel });
     });
     candidates.sort((a, b) => b.area - a.area);
     if (!candidates.length) {
@@ -87,7 +88,7 @@ export default class SurfaceEffects {
     }
 
     for (const { mesh, area } of candidates) {
-      const meshToModel = new THREE.Matrix4().copy(model.matrixWorld).invert().multiply(mesh.matrixWorld);
+      const { meshToModel } = candidates.find((candidate) => candidate.mesh === mesh);
       this.surfaces.set(mesh.uuid, { mesh, area, meshToModel });
       this.materials.set(mesh.uuid, new ProceduralWashMaterial(mesh, {
         dirtProfile: this.dirtProfile,
@@ -183,20 +184,25 @@ export default class SurfaceEffects {
       console.info(`[CarWash Demo] ${DIRT_COUNT} amostras geradas na região lateral da porta: malha=${targetMesh.name || targetMesh.uuid}, hemisfério=${region.sideSign > 0 ? "+Z" : "-Z"}, triângulos elegíveis=${region.triangles.length}.`);
     } else {
       const totalArea = candidates.reduce((sum, item) => sum + item.area, 0);
-      for (const { mesh, area } of candidates) {
-        const count = Math.max(1, Math.round((area / Math.max(totalArea, 0.001)) * DIRT_COUNT));
+      // Distribui amostras pela área física real de todos os triângulos,
+      // evitando que malhas densas ou caixas envolventes distorçam a barra.
+      const allocations = candidates.map((candidate) => ({
+        ...candidate,
+        exactCount: (candidate.area / totalArea) * DIRT_COUNT,
+        count: Math.floor((candidate.area / totalArea) * DIRT_COUNT),
+      }));
+      let remainingSamples = DIRT_COUNT - allocations.reduce((sum, item) => sum + item.count, 0);
+      allocations.sort((a, b) => (b.exactCount - b.count) - (a.exactCount - a.count));
+      for (let i = 0; i < remainingSamples; i++) allocations[i % allocations.length].count++;
+
+      for (const { mesh, meshToModel, count } of allocations) {
         for (let i = 0; i < count; i++) {
-          const sample = this.randomPointOnMesh(mesh);
+          const sample = this.randomPointOnMesh(mesh, meshToModel);
           if (!sample) continue;
-          const worldPoint = mesh.localToWorld(sample.point.clone());
-          const modelPoint = model.worldToLocal(worldPoint);
-          const surface = this.surfaces.get(mesh.uuid);
-          const normalMatrix = new THREE.Matrix3().getNormalMatrix(surface.meshToModel);
-          const modelNormal = sample.normal.clone().applyMatrix3(normalMatrix).normalize();
           this.dirtMarks.push({
             mesh,
-            position: modelPoint,
-            normal: modelNormal,
+            position: sample.point,
+            normal: sample.normal,
             wet: false,
             soapy: false,
             scrubbed: false,
@@ -213,27 +219,61 @@ export default class SurfaceEffects {
     return true;
   }
 
-  randomPointOnMesh(mesh) {
+  calculateMeshSurfaceArea(mesh, meshToModel) {
     const geometry = mesh.geometry;
-    const pos = geometry.attributes.position;
+    const positions = geometry.attributes.position;
     const index = geometry.index;
-    const count = index ? Math.floor(index.count / 3) : Math.floor(pos.count / 3);
-    if (!count) return null;
-    for (let attempt = 0; attempt < 24; attempt++) {
-      const tri = Math.floor(Math.random() * count);
-      const ia = index ? index.getX(tri * 3) : tri * 3;
-      const ib = index ? index.getX(tri * 3 + 1) : tri * 3 + 1;
-      const ic = index ? index.getX(tri * 3 + 2) : tri * 3 + 2;
-      const a = new THREE.Vector3().fromBufferAttribute(pos, ia);
-      const b = new THREE.Vector3().fromBufferAttribute(pos, ib);
-      const c = new THREE.Vector3().fromBufferAttribute(pos, ic);
-      let u = Math.random(), v = Math.random();
-      if (u + v > 1) { u = 1 - u; v = 1 - v; }
-      const point = a.clone().addScaledVector(b.clone().sub(a), u).addScaledVector(c.clone().sub(a), v);
-      const normal = b.clone().sub(a).cross(c.clone().sub(a)).normalize();
-      if (normal.lengthSq() > 0.5) return { point, normal };
+    const triangleCount = index ? Math.floor(index.count / 3) : Math.floor(positions.count / 3);
+    let totalArea = 0;
+    for (let triangle = 0; triangle < triangleCount; triangle++) {
+      const ia = index ? index.getX(triangle * 3) : triangle * 3;
+      const ib = index ? index.getX(triangle * 3 + 1) : triangle * 3 + 1;
+      const ic = index ? index.getX(triangle * 3 + 2) : triangle * 3 + 2;
+      const a = new THREE.Vector3().fromBufferAttribute(positions, ia).applyMatrix4(meshToModel);
+      const b = new THREE.Vector3().fromBufferAttribute(positions, ib).applyMatrix4(meshToModel);
+      const c = new THREE.Vector3().fromBufferAttribute(positions, ic).applyMatrix4(meshToModel);
+      totalArea += b.sub(a).cross(c.sub(a)).length() * 0.5;
     }
-    return null;
+    return totalArea;
+  }
+
+  randomPointOnMesh(mesh, meshToModel) {
+    const geometry = mesh.geometry;
+    const positions = geometry.attributes.position;
+    const index = geometry.index;
+    const triangleCount = index ? Math.floor(index.count / 3) : Math.floor(positions.count / 3);
+    const triangles = [];
+    let totalArea = 0;
+
+    for (let triangle = 0; triangle < triangleCount; triangle++) {
+      const ia = index ? index.getX(triangle * 3) : triangle * 3;
+      const ib = index ? index.getX(triangle * 3 + 1) : triangle * 3 + 1;
+      const ic = index ? index.getX(triangle * 3 + 2) : triangle * 3 + 2;
+      const a = new THREE.Vector3().fromBufferAttribute(positions, ia).applyMatrix4(meshToModel);
+      const b = new THREE.Vector3().fromBufferAttribute(positions, ib).applyMatrix4(meshToModel);
+      const c = new THREE.Vector3().fromBufferAttribute(positions, ic).applyMatrix4(meshToModel);
+      const cross = b.clone().sub(a).cross(c.clone().sub(a));
+      const area = cross.length() * 0.5;
+      if (area <= 0.0000001) continue;
+      triangles.push({ a, b, c, normal: cross.normalize(), area });
+      totalArea += area;
+    }
+    if (!triangles.length || totalArea <= 0) return null;
+
+    let pick = Math.random() * totalArea;
+    let selected = triangles[triangles.length - 1];
+    for (const triangle of triangles) {
+      pick -= triangle.area;
+      if (pick <= 0) { selected = triangle; break; }
+    }
+
+    let u = Math.random();
+    let v = Math.random();
+    if (u + v > 1) { u = 1 - u; v = 1 - v; }
+    const point = selected.a.clone()
+      .addScaledVector(selected.b.clone().sub(selected.a), u)
+      .addScaledVector(selected.c.clone().sub(selected.a), v);
+    return { point, normal: selected.normal.clone() };
   }
 
   getLocalHit(hit) {
