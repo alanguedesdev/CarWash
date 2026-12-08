@@ -349,6 +349,8 @@ export default class SurfaceEffects {
         }
       }
       if (result.changed || marksChanged) this.onMessage("Sabão aplicado na região. Passe a bucha para esfregar.");
+    } else if (tool === "cloth") {
+      if (result.changed) this.onMessage("Flanela passada! A água foi removida desta região.");
     } else if (tool === "sponge") {
       for (const mark of nearbyMarks) {
         const mask = this.demoWashPreset ? null : shader.sample(mark.position, mark.normal);
