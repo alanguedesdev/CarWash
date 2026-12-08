@@ -3329,3 +3329,59 @@ body {
 @media (max-width: 560px) {
   .game-hud .customer-avatar { flex-basis: 35px; width: 35px; height: 40px; }
 }
+
+
+/* HUD em paisagem baixa: separa o progresso da lavagem do painel de negócio.
+   O breakpoint considera a altura, não apenas a largura, evitando sobreposição
+   em janelas desktop redimensionadas e notebooks com viewport baixo. */
+@media (min-width: 561px) and (max-height: 480px) and (orientation: landscape) {
+  .game-hud.scene-wash .game-brand {
+    display: none;
+  }
+
+  .game-hud.scene-wash .wash-status {
+    top: 8px;
+    right: auto;
+    left: 8px;
+    width: clamp(180px, 32vw, 390px);
+    max-width: calc(50% - 14px);
+    padding: 6px 9px;
+    transform: none;
+  }
+
+  .game-hud.scene-wash .business-dashboard {
+    top: 8px;
+    right: 8px;
+    left: auto;
+    width: clamp(220px, 36vw, 440px);
+    max-width: calc(50% - 14px);
+    box-sizing: border-box;
+    align-content: flex-start;
+    gap: 3px;
+    padding: 5px;
+  }
+
+  .game-hud.scene-wash .business-level {
+    min-width: 0;
+    padding: 5px 6px 2px;
+  }
+
+  .game-hud.scene-wash .business-level-top {
+    gap: 5px;
+    margin-bottom: 4px;
+  }
+
+  .game-hud.scene-wash .business-level-top strong,
+  .game-hud.scene-wash .business-level-top span,
+  .game-hud.scene-wash .business-level > small {
+    font-size: clamp(7px, .75vw, 9px);
+  }
+
+  .game-hud.scene-wash .shop-open-button {
+    min-width: 0;
+    margin: 1px 2px 0;
+    padding: 5px 7px;
+    font-size: clamp(8px, .8vw, 10px);
+    white-space: normal;
+  }
+}
