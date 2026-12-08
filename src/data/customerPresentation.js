@@ -15,3 +15,12 @@ export function getCustomerAvatar(customer, random = Math.random) {
   const normalized = Number.isFinite(value) ? Math.min(Math.max(value, 0), 0.999999999) : 0;
   return avatars[Math.floor(normalized * avatars.length)];
 }
+
+/** Aplica o mesmo retrato e texto alternativo a todas as representações do cliente. */
+export function setCustomerAvatarImages({ mission, dialogue }, src, alt) {
+  for (const image of [mission, dialogue]) {
+    if (!image) continue;
+    image.src = src;
+    image.alt = alt;
+  }
+}
