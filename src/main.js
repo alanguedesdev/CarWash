@@ -4,7 +4,7 @@ import SurfaceEffects from "./systems/SurfaceEffects.js";
 import CareerSystem from "./systems/CareerSystem.js";
 import SceneManager from "./systems/SceneManager.js";
 import { CUSTOMERS } from "./data/customers.js";
-import { getCustomerAvatar } from "./data/customerPresentation.js";
+import { getCustomerAvatar, setCustomerAvatarImages } from "./data/customerPresentation.js";
 import { prepareDemoCareer } from "./config/DemoPresentationPreset.js";
 import "./../style.css";
 
@@ -221,9 +221,7 @@ hud.innerHTML = `
   <section class="mission-card">
     <div class="mission-person">
       <div class="customer-avatar">
-        <div class="avatar-hair"></div>
-        <div class="avatar-face"><i></i><i></i><span></span></div>
-        <div class="avatar-body"></div>
+        <img id="mission-customer-avatar" alt="" />
       </div>
 
       <div class="customer-details">
@@ -446,7 +444,7 @@ const completionCopy = hud.querySelector("#completion-copy");
 const completionActions = hud.querySelector("#completion-actions");
 const returnToMenuButton = hud.querySelector("#return-to-menu");
 const nextWashButton = hud.querySelector("#next-wash");
-const mainMenu=hud.querySelector("#main-menu"),playGameButton=hud.querySelector("#play-game"),menuProgress=hud.querySelector("#menu-progress"),menuInfoPanel=hud.querySelector("#menu-info-panel"),menuInfoTitle=hud.querySelector("#menu-info-title"),menuInfoContent=hud.querySelector("#menu-info-content"),customerDialogue=hud.querySelector("#customer-dialogue"),dialogueTitle=hud.querySelector("#dialogue-title"),dialogueText=hud.querySelector("#dialogue-text"),dialoguePortrait=hud.querySelector("#dialogue-portrait"),dialogueNextButton=hud.querySelector("#dialogue-next"),acceptServiceButton=hud.querySelector("#accept-service"),declineServiceButton=hud.querySelector("#decline-service"),customerNameLabel=hud.querySelector(".customer-details strong"),customerSubtitleLabel=hud.querySelector(".customer-details > span"),customerRequestLabel=hud.querySelector(".customer-request");
+const mainMenu=hud.querySelector("#main-menu"),playGameButton=hud.querySelector("#play-game"),menuProgress=hud.querySelector("#menu-progress"),menuInfoPanel=hud.querySelector("#menu-info-panel"),menuInfoTitle=hud.querySelector("#menu-info-title"),menuInfoContent=hud.querySelector("#menu-info-content"),customerDialogue=hud.querySelector("#customer-dialogue"),dialogueTitle=hud.querySelector("#dialogue-title"),dialogueText=hud.querySelector("#dialogue-text"),dialoguePortrait=hud.querySelector("#dialogue-portrait"),missionCustomerAvatar=hud.querySelector("#mission-customer-avatar"),dialogueNextButton=hud.querySelector("#dialogue-next"),acceptServiceButton=hud.querySelector("#accept-service"),declineServiceButton=hud.querySelector("#decline-service"),customerNameLabel=hud.querySelector(".customer-details strong"),customerSubtitleLabel=hud.querySelector(".customer-details > span"),customerRequestLabel=hud.querySelector(".customer-request");
 // Background SVG da tela de diálogo: public/images/fundo-svg.svg
 const dialogueBackgroundUrl = `${import.meta.env.BASE_URL}images/fundo-svg.svg`;
 customerDialogue.style.setProperty("--dialogue-background-image", `url("${dialogueBackgroundUrl}")`);
@@ -563,7 +561,8 @@ function nextCustomer() {
 }
 let dialogueLine = 0;
 let currentCustomer = null;
-function updateCustomer(){customerNameLabel.textContent=currentCustomer.name;customerSubtitleLabel.textContent=currentCustomer.age+" anos · "+currentCustomer.occupation;customerRequestLabel.textContent="“"+currentCustomer.request+"”";dialogueTitle.textContent=currentCustomer.name+" chegou!";const avatarFile=getCustomerAvatar(currentCustomer);dialoguePortrait.src=import.meta.env.BASE_URL+"characters/"+avatarFile;dialoguePortrait.alt="Ilustração de "+currentCustomer.name;}
+let currentCustomerAvatar = null;
+function updateCustomer(){customerNameLabel.textContent=currentCustomer.name;customerSubtitleLabel.textContent=currentCustomer.age+" anos · "+currentCustomer.occupation;customerRequestLabel.textContent="“"+currentCustomer.request+"”";dialogueTitle.textContent=currentCustomer.name+" chegou!";currentCustomerAvatar=getCustomerAvatar(currentCustomer);const avatarUrl=import.meta.env.BASE_URL+"characters/"+currentCustomerAvatar;setCustomerAvatarImages({mission:missionCustomerAvatar,dialogue:dialoguePortrait},avatarUrl,"Retrato de "+currentCustomer.name);}
 function showDialogue(){dialogueText.textContent=currentCustomer.lines[dialogueLine];const last=dialogueLine===currentCustomer.lines.length-1;dialogueNextButton.hidden=last;acceptServiceButton.hidden=!last;declineServiceButton.hidden=!last;}
 function advanceDialogue(){if(dialogueLine<currentCustomer.lines.length-1){dialogueLine++;showDialogue();}}
 async function openCustomerDialogue(){if(activeScene!=="menu")return;playGameButton.disabled=true;currentCustomer=nextCustomer();await transitionTo("dialogue","Um cliente está chegando...");mainMenu.hidden=true;customerDialogue.hidden=false;dialogueLine=0;updateCustomer();showDialogue();playGameButton.disabled=false;}
