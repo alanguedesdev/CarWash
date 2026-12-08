@@ -291,7 +291,7 @@ hud.innerHTML = `
     </button>
 
     <button class="tool-button locked" data-tool="cloth" type="button">
-      <span class="tool-icon">🧻</span>
+      <span class="tool-icon">🧣</span>
       <span class="tool-name">Flanela</span>
       <span class="tool-cost">Bloqueada</span>
     </button>
@@ -655,7 +655,7 @@ function setTool(tool) {
     water: "💦",
     soap: "🫧",
     sponge: "🧽",
-    cloth: "🧻",
+    cloth: "🧣",
     brush: "🪥",
   };
 
