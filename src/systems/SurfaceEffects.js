@@ -278,7 +278,7 @@ export default class SurfaceEffects {
     this.lastBrushHit = { mesh, point: point.clone(), normal: normal.clone(), tool };
     const cleanedAfter = this.dirtMarks.filter((mark) => mark.removed).length;
     this.cleanedDirt = cleanedAfter;
-    if (cleanedAfter !== cleanedBefore) {
+    if (changed || cleanedAfter !== cleanedBefore) {
       this.onProgress(this.getProgress());
     }
     return changed;
