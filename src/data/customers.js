@@ -2,6 +2,7 @@
 export const CUSTOMERS = [
   {
     "id": "rafael",
+    "gender": "male",
     "name": "Rafael Martins",
     "age": 28,
     "occupation": "Analista de sistemas",
@@ -16,6 +17,7 @@ export const CUSTOMERS = [
   },
   {
     "id": "camila",
+    "gender": "female",
     "name": "Camila Souza",
     "age": 26,
     "occupation": "Arquiteta",
@@ -30,6 +32,7 @@ export const CUSTOMERS = [
   },
   {
     "id": "bruno",
+    "gender": "male",
     "name": "Bruno Almeida",
     "age": 34,
     "occupation": "Representante comercial",
@@ -44,6 +47,7 @@ export const CUSTOMERS = [
   },
   {
     "id": "fernanda",
+    "gender": "female",
     "name": "Fernanda Costa",
     "age": 31,
     "occupation": "Médica veterinária",
@@ -58,6 +62,7 @@ export const CUSTOMERS = [
   },
   {
     "id": "lucas",
+    "gender": "male",
     "name": "Lucas Ferreira",
     "age": 19,
     "occupation": "Estudante",
@@ -72,6 +77,7 @@ export const CUSTOMERS = [
   },
   {
     "id": "mariana",
+    "gender": "female",
     "name": "Mariana Oliveira",
     "age": 29,
     "occupation": "Fotógrafa",
@@ -86,6 +92,7 @@ export const CUSTOMERS = [
   },
   {
     "id": "eduardo",
+    "gender": "male",
     "name": "Eduardo Lima",
     "age": 46,
     "occupation": "Professor",
@@ -100,6 +107,7 @@ export const CUSTOMERS = [
   },
   {
     "id": "patricia",
+    "gender": "female",
     "name": "Patrícia Mendes",
     "age": 38,
     "occupation": "Contadora",
@@ -114,6 +122,7 @@ export const CUSTOMERS = [
   },
   {
     "id": "thiago",
+    "gender": "male",
     "name": "Thiago Santos",
     "age": 27,
     "occupation": "Personal trainer",
@@ -128,6 +137,7 @@ export const CUSTOMERS = [
   },
   {
     "id": "juliana",
+    "gender": "female",
     "name": "Juliana Rocha",
     "age": 24,
     "occupation": "Designer",
@@ -142,6 +152,7 @@ export const CUSTOMERS = [
   },
   {
     "id": "andre",
+    "gender": "male",
     "name": "André Ribeiro",
     "age": 22,
     "occupation": "Estudante de jogos digitais",
@@ -156,6 +167,7 @@ export const CUSTOMERS = [
   },
   {
     "id": "roberto",
+    "gender": "male",
     "name": "Roberto Nascimento",
     "age": 63,
     "occupation": "Aposentado",
@@ -170,13 +182,13 @@ export const CUSTOMERS = [
   },
   {
     "id": "helena",
+    "gender": "female",
     "name": "Helena Martins",
     "age": 32,
     "occupation": "Empreendedora",
     "personality": "Alegre e comunicativa",
     "request": "Quero uma lavagem completa para deixar meu carro pronto para a semana.",
     "service": "Lavagem completa",
-    "avatarSvg": "gemini-svg.svg",
     "lines": [
       "Oi! Sou Helena, tudo bem? Deixei meu carro acumular sujeira durante a semana.",
       "Tenho alguns compromissos e queria o carro bem limpinho e cheiroso.",
