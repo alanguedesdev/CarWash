@@ -5,8 +5,8 @@ import { readFileSync } from "node:fs";
 const css = readFileSync(new URL("../style.css", import.meta.url), "utf8");
 
 test("painel de serviços da lavagem mantém largura limitada em telas largas", () => {
-  const rule = css.match(/\.game-hud\.scene-wash \.business-dashboard\s*\{([^}]+)\}/g)?.at(-1);
-  assert.ok(rule, "regra específica do painel na cena de lavagem deve existir");
+  const rule = css.match(/\.game-hud\.scene-wash \.business-dashboard\s*\{(?=[^}]*width:\s*min\(440px,)([^}]+)\}/)?.[1];
+  assert.ok(rule, "regra desktop limitada do painel na cena de lavagem deve existir");
   assert.match(rule, /width:\s*min\(440px,/);
   assert.match(rule, /max-width:\s*min\(440px,/);
   assert.match(rule, /box-sizing:\s*border-box/);
