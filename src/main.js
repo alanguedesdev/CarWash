@@ -232,7 +232,7 @@ hud.innerHTML = `
     </div>
 
     <div class="mission-car">
-      <span class="car-symbol">🚘</span>
+      <span class="car-symbol"><img src="./images/icons/car.svg" alt="" aria-hidden="true"></span>
       <div>
         <strong>Nissan GT-R</strong>
         <span>Azul · Lavagem completa</span>
@@ -273,37 +273,37 @@ hud.innerHTML = `
 
   <nav class="tool-dock">
     <button class="tool-button" data-tool="water" type="button">
-      <span class="tool-icon">🪣</span>
+      <span class="tool-icon"><img src="./images/icons/bucket.svg" alt="" aria-hidden="true"></span>
       <span class="tool-name">Água</span>
       <span class="tool-cost">Balde</span>
     </button>
 
     <button class="tool-button" data-tool="soap" type="button">
-      <span class="tool-icon">🧴</span>
+      <span class="tool-icon"><img src="./images/icons/soap.svg" alt="" aria-hidden="true"></span>
       <span class="tool-name">Sabão</span>
       <span class="tool-cost">Manual</span>
     </button>
 
     <button class="tool-button" data-tool="sponge" type="button">
-      <span class="tool-icon">🧽</span>
+      <span class="tool-icon"><img src="./images/icons/sponge.svg" alt="" aria-hidden="true"></span>
       <span class="tool-name">Bucha</span>
       <span class="tool-cost">Básica</span>
     </button>
 
     <button class="tool-button locked" data-tool="cloth" type="button">
-      <span class="tool-icon">🧣</span>
+      <span class="tool-icon"><img src="./images/icons/cloth.svg" alt="" aria-hidden="true"></span>
       <span class="tool-name">Flanela</span>
       <span class="tool-cost">Bloqueada</span>
     </button>
 
     <button class="tool-button locked" data-tool="brush" type="button">
-      <span class="tool-icon">🪥</span>
+      <span class="tool-icon"><img src="./images/icons/brush.svg" alt="" aria-hidden="true"></span>
       <span class="tool-name">Escova</span>
       <span class="tool-cost">Bloqueada</span>
     </button>
 
     <button class="tool-button locked" data-tool="pressure" type="button">
-      <span class="tool-icon">🚿</span>
+      <span class="tool-icon"><img src="./images/icons/shower.svg" alt="" aria-hidden="true"></span>
       <span class="tool-name">Pressão</span>
       <span class="tool-cost">Bloqueada</span>
     </button>
@@ -317,21 +317,21 @@ hud.innerHTML = `
   <section id="main-menu" class="main-menu">
     <div class="menu-glow menu-glow-one"></div><div class="menu-glow menu-glow-two"></div>
     <div class="main-menu-card">
-      <div class="menu-brand-mark"><span class="menu-brand-icon">✦</span><span>SEU NEGÓCIO COMEÇA AQUI</span></div>
+      <div class="menu-brand-mark"><span class="menu-brand-icon"><img src="./images/icons/sparkle.svg" alt="" aria-hidden="true"></span><span>SEU NEGÓCIO COMEÇA AQUI</span></div>
       <p class="menu-eyebrow">SIMULADOR DE GESTÃO · LAVA-JATO</p>
       <h1>CAR<span>WASH</span></h1>
       <div class="menu-title-line"><i></i><span>DO PRIMEIRO CLIENTE AO SUCESSO</span><i></i></div>
       <p class="menu-description">Cuide de cada detalhe, conquiste clientes e transforme seu lava-jato em referência na cidade.</p>
-      <div class="menu-feature-row"><span>💦 Lavagem manual</span><span>⭐ Reputação</span><span>📈 Evolução</span></div>
+      <div class="menu-feature-row"><span><img src="./images/icons/drop.svg" alt="" aria-hidden="true"> Lavagem manual</span><span><img src="./images/icons/star.svg" alt="" aria-hidden="true"> Reputação</span><span><img src="./images/icons/chart.svg" alt="" aria-hidden="true"> Evolução</span></div>
       <div id="menu-progress"></div>
       <button id="play-game"><span>COMEÇAR A JOGAR</span><b>→</b></button>
       <small class="menu-hint">TOQUE PARA CONTINUAR</small>
     </div>
     <div class="main-menu-footer"><span>CAR WASH</span><i></i><span>LAVE · EVOLUA · CONQUISTE</span></div>
       <nav class="menu-quick-actions" aria-label="Atalhos do menu">
-        <button type="button" data-menu-action="instructions" aria-label="Instruções" title="Instruções"><span aria-hidden="true">📖</span><small>INSTRUÇÕES</small></button>
-        <button type="button" data-menu-action="achievements" aria-label="Conquistas" title="Conquistas"><span aria-hidden="true">🏆</span><small>CONQUISTAS</small></button>
-        <button type="button" data-menu-action="shop" aria-label="Loja" title="Loja"><span aria-hidden="true">🛒</span><small>LOJA</small></button>
+        <button type="button" data-menu-action="instructions" aria-label="Instruções" title="Instruções"><span aria-hidden="true"><img src="./images/icons/book.svg" alt=""></span><small>INSTRUÇÕES</small></button>
+        <button type="button" data-menu-action="achievements" aria-label="Conquistas" title="Conquistas"><span aria-hidden="true"><img src="./images/icons/trophy.svg" alt=""></span><small>CONQUISTAS</small></button>
+        <button type="button" data-menu-action="shop" aria-label="Loja" title="Loja"><span aria-hidden="true"><img src="./images/icons/cart.svg" alt=""></span><small>LOJA</small></button>
       </nav>
       <section class="menu-info-panel" id="menu-info-panel" hidden role="dialog" aria-modal="true" aria-labelledby="menu-info-title">
         <div class="menu-info-card">
@@ -359,11 +359,11 @@ hud.innerHTML = `
 
   <div id="mission-complete" class="mission-complete" role="dialog" aria-modal="true" aria-labelledby="mission-complete-title" hidden>
     <div class="completion-card">
-      <div class="completion-sparkle" aria-hidden="true">✨</div>
+      <div class="completion-sparkle" aria-hidden="true"><img src="./images/icons/sparkle.svg" alt=""></div>
       <p class="completion-eyebrow">LAVA-JATO · MISSÃO 01</p>
       <h2 id="mission-complete-title">Carro impecável!</h2>
       <p class="completion-copy" id="completion-copy">Seu cliente vai receber o veículo limpo, sem espuma e brilhando.</p>
-      <div class="completion-rating"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+      <div class="completion-rating" aria-label="Avaliação de cinco estrelas">${Array.from({ length: 5 }, () => '<img src="./images/icons/star.svg" alt="" aria-hidden="true">').join("")}</div>
       <div class="completion-reward"><span>Recompensa da missão</span><strong>R$ 80,00</strong></div>
       <button id="claim-reward" type="button">Receber recompensa</button>
       <p id="completion-note" class="completion-note">Lavagem completa finalizada.</p>
@@ -403,7 +403,7 @@ purchaseToast.setAttribute("role", "status");
 purchaseToast.setAttribute("aria-live", "polite");
 purchaseToast.innerHTML = `
   <button class="purchase-toast-close" type="button" aria-label="Fechar aviso">×</button>
-  <span class="purchase-toast-sparkle" aria-hidden="true">✨</span>
+  <span class="purchase-toast-sparkle" aria-hidden="true"><img src="./images/icons/sparkle.svg" alt=""></span>
   <span class="purchase-toast-kicker">COMPRA REALIZADA</span>
   <strong class="purchase-toast-message">Parabéns, você acabou de comprar</strong>
   <span class="purchase-toast-item">
@@ -425,7 +425,7 @@ function hidePurchaseToast() {
 function showPurchaseToast(itemName, itemIcon) {
   window.clearTimeout(purchaseToastTimer);
   window.clearTimeout(purchaseToastExitTimer);
-  purchaseToast.querySelector(".purchase-toast-icon").textContent = itemIcon;
+  purchaseToast.querySelector(".purchase-toast-icon").innerHTML = `<img src="./images/icons/${itemIcon}.svg" alt="" aria-hidden="true">`;
   purchaseToast.querySelector(".purchase-toast-name").textContent = itemName;
   purchaseToast.hidden = false;
   requestAnimationFrame(() => purchaseToast.classList.add("is-visible"));
@@ -437,7 +437,7 @@ career.shopItems.addEventListener("click", (event) => {
   if (!button || !career.stats.purchasedUpgrades.includes(button.dataset.buyUpgrade)) return;
   const item = button.closest(".shop-item");
   const name = item?.querySelector(".shop-item-title strong")?.textContent.replace(/^\\d+\\.\\s*/, "") || "melhoria";
-  const icon = item?.querySelector(".shop-item-icon")?.textContent.trim() || "🎁";
+  const icon = item?.querySelector(".shop-item-icon img")?.getAttribute("src")?.split("/").pop()?.replace(".svg", "") || "gift";
   showPurchaseToast(name, icon);
 });
 
@@ -473,12 +473,12 @@ function renderAchievements(){
   const level = career.getLevel();
   const totalUpgrades = 6;
   const achievements = [
-    { icon:"🚘", title:"Primeiro atendimento", description:"Conclua seu primeiro serviço.", progress:Math.min(completedJobs,1), target:1, unlocked:completedJobs>=1 },
-    { icon:"🤝", title:"Cliente recorrente", description:"Conclua 5 serviços.", progress:Math.min(completedJobs,5), target:5, unlocked:completedJobs>=5 },
-    { icon:"⭐", title:"Referência no bairro", description:"Conclua 10 serviços.", progress:Math.min(completedJobs,10), target:10, unlocked:completedJobs>=10 },
-    { icon:"🛠️", title:"Primeiro investimento", description:"Adquira sua primeira melhoria.", progress:Math.min(purchasedUpgrades.length,1), target:1, unlocked:purchasedUpgrades.length>=1 },
-    { icon:"🏆", title:"Negócio completo", description:"Adquira todas as melhorias disponíveis.", progress:Math.min(purchasedUpgrades.length,totalUpgrades), target:totalUpgrades, unlocked:purchasedUpgrades.length>=totalUpgrades },
-    { icon:"🌟", title:"Excelência", description:"Alcance reputação média de 4,5 após concluir um serviço.", progress:completedJobs>0?Math.min(reputation,4.5):0, target:4.5, unlocked:completedJobs>0&&reputation>=4.5, decimals:true }
+    { icon:"car", title:"Primeiro atendimento", description:"Conclua seu primeiro serviço.", progress:Math.min(completedJobs,1), target:1, unlocked:completedJobs>=1 },
+    { icon:"handshake", title:"Cliente recorrente", description:"Conclua 5 serviços.", progress:Math.min(completedJobs,5), target:5, unlocked:completedJobs>=5 },
+    { icon:"star", title:"Referência no bairro", description:"Conclua 10 serviços.", progress:Math.min(completedJobs,10), target:10, unlocked:completedJobs>=10 },
+    { icon:"tools", title:"Primeiro investimento", description:"Adquira sua primeira melhoria.", progress:Math.min(purchasedUpgrades.length,1), target:1, unlocked:purchasedUpgrades.length>=1 },
+    { icon:"trophy", title:"Negócio completo", description:"Adquira todas as melhorias disponíveis.", progress:Math.min(purchasedUpgrades.length,totalUpgrades), target:totalUpgrades, unlocked:purchasedUpgrades.length>=totalUpgrades },
+    { icon:"award", title:"Excelência", description:"Alcance reputação média de 4,5 após concluir um serviço.", progress:completedJobs>0?Math.min(reputation,4.5):0, target:4.5, unlocked:completedJobs>0&&reputation>=4.5, decimals:true }
   ];
   const unlocked = achievements.filter(item=>item.unlocked).length;
   menuInfoTitle.textContent="Conquistas";
@@ -491,7 +491,7 @@ function renderAchievements(){
     <div class="achievement-list">
       ${achievements.map(item=>`
         <article class="achievement-card ${item.unlocked?"is-unlocked":"is-pending"}">
-          <span class="achievement-card-icon" aria-hidden="true">${item.icon}</span>
+          <span class="achievement-card-icon" aria-hidden="true"><img src="./images/icons/${item.icon}.svg" alt=""></span>
           <div class="achievement-card-copy">
             <strong>${item.title}</strong>
             <p>${item.description}</p>
@@ -652,15 +652,16 @@ function setTool(tool) {
   }
 
   const icons = {
-    water: "💦",
-    soap: "🫧",
-    sponge: "🧽",
-    cloth: "🧣",
-    brush: "🪥",
+    water: "drop",
+    soap: "soap",
+    sponge: "sponge",
+    cloth: "cloth",
+    brush: "brush",
+    pressure: "shower",
   };
 
   if (tool && icons[tool]) {
-    toolCursor.textContent = icons[tool];
+    toolCursor.innerHTML = `<img src="./images/icons/${icons[tool]}.svg" alt="" aria-hidden="true">`;
     toolCursor.style.display = "block";
     renderer.domElement.style.cursor = "none";
 
@@ -670,6 +671,7 @@ function setTool(tool) {
       sponge: "Bucha: esfregue a espuma; a água remove a sujeira.",
       cloth: "Flanela: passe sobre a lataria para secar somente a região desejada.",
       brush: "Escova profissional selecionada. O equipamento está desbloqueado; sua ação de escovação será implementada em uma etapa futura.",
+      pressure: "Lavadora de pressão: enxágue o veículo com jatos de água.",
     };
 
     setMessage(texts[tool]);
