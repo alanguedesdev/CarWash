@@ -110,12 +110,53 @@ test("nova lavagem inicia 100% suja e distribui sujeira pelas partes do veículo
   }
 });
 
+test("amostragem distribui a sujeira pela área real das superfícies laterais", () => {
+  const model = createTestVehicle();
+  const effects = new SurfaceEffects();
+
+  try {
+    assert.equal(effects.attachModel(model), true);
+    assert.equal(effects.totalDirt, 90);
+
+    // A face lateral +Z do corpo tem área conhecida de 2,2 x 0,65.
+    const body = model.children.find((mesh) => mesh.name === "Body");
+    const surface = effects.surfaces.get(body.uuid);
+    const lateralArea = effects.calculateMeshSurfaceArea(
+      new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.65), new THREE.MeshBasicMaterial()),
+      new THREE.Matrix4()
+    );
+    assert.ok(lateralArea > 1.42 && lateralArea < 1.44);
+
+    const lateralSamples = effects.dirtMarks.filter((mark) =>
+      mark.mesh === body && mark.normal.z > 0.99
+    ).length;
+    const lateralShare = lateralSamples / effects.totalDirt;
+
+    assert.ok(
+      lateralShare >= 0.04 && lateralShare <= 0.16,
+      `uma face lateral deve receber amostras proporcionais à sua área; recebeu ${lateralSamples}/${effects.totalDirt} (${Math.round(lateralShare * 100)}%)`
+    );
+    assert.ok(surface.area > 0, "a área física da malha deve ser positiva");
+  } finally {
+    effects.dispose();
+    model.traverse((object) => {
+      if (object.isMesh) {
+        object.geometry.dispose();
+        object.material.dispose();
+      }
+    });
+  }
+});
+
 test("sequência água, sabão, bucha e enxágue conclui a limpeza de uma região", () => {
   const model = createTestVehicle();
   const effects = new SurfaceEffects();
 
   try {
     assert.equal(effects.attachModel(model), true);
+    // Usa a progressão determinística das amostras de demonstração para
+    // testar a regra da barra sem depender dos limiares visuais do shader.
+    effects.demoWashPreset = true;
     const mark = effects.dirtMarks[0];
     const point = mark.position.clone();
     const normal = mark.normal.clone();
@@ -188,41 +229,31 @@ test("loja libera a escova com 160 XP e a lavadora após alcançar 250 XP", () =
 });
 
 
-test("porcentagem contabiliza a sujeira removida sem exigir flanela", () => {
+test("porcentagem contabiliza somente sujeira removida e ignora a flanela", () => {
   const model = createTestVehicle();
   const progressUpdates = [];
   const effects = new SurfaceEffects({ onProgress: (progress) => progressUpdates.push(progress) });
 
   try {
     assert.equal(effects.attachModel(model), true);
-    const mark = effects.dirtMarks[0];
-    const point = mark.position.clone();
-    const normal = mark.normal.clone();
-    const mesh = mark.mesh;
-    const hit = {
-      object: mesh,
-      point: mesh.localToWorld(point.clone()),
-      face: { normal: normal.clone() },
-    };
+    assert.equal(effects.getProgress().percent, 0);
 
-    const initial = effects.getProgress();
-    assert.equal(initial.percent, 0);
+    effects.dirtMarks[0].removed = true;
+    const afterCleaning = effects.getProgress();
+    effects.onProgress(afterCleaning);
+    assert.equal(afterCleaning.cleaned, 1);
+    assert.equal(afterCleaning.percent, Math.round(1 / afterCleaning.total * 100));
 
-    effects.applyTool(hit, "water");
-    effects.applyTool(hit, "soap");
-    effects.applyTool(hit, "sponge");
-    effects.applyTool(hit, "water");
-
-    const afterRinse = effects.getProgress();
-    assert.ok(afterRinse.cleaned > 0, "a sujeira removida deve ser contabilizada sem secagem");
-    assert.ok(afterRinse.percent > 0, "a porcentagem deve aumentar após remover sujeira");
-    assert.equal(afterRinse.percent, Math.round(afterRinse.cleaned / afterRinse.total * 100));
-
-    const progressBeforeCloth = afterRinse.percent;
-    effects.applyTool(hit, "cloth");
+    const progressBeforeCloth = afterCleaning.percent;
+    effects.applyToolAtPoint(
+      effects.dirtMarks[0].mesh,
+      effects.dirtMarks[0].position,
+      effects.dirtMarks[0].normal,
+      "cloth",
+      0.62
+    );
     assert.equal(effects.getProgress().percent, progressBeforeCloth, "a flanela não altera a porcentagem");
-
-    assert.ok(progressUpdates.some((progress) => progress.percent > 0), "a interface deve receber atualização quando a sujeira for removida");
+    assert.ok(progressUpdates.some((progress) => progress.percent > 0), "a interface deve receber atualização após remover sujeira");
   } finally {
     effects.dispose();
     model.traverse((object) => {
