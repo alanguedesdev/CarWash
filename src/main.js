@@ -999,10 +999,27 @@ async function presentDialogue({ decline = false } = {}) {
 
 async function presentWash() {
   if (activeScene !== "wash" || !surfaceEffects) throw new Error("A lavagem não está ativa.");
-  const marks = [...surfaceEffects.dirtMarks];
+  // A demonstração limpa uma única peça/região real do GLB, escolhida
+  // pela maior concentração de amostras. O restante do carro permanece
+  // jogável e sujo; não é necessário percorrer a lataria inteira.
+  const marksByMesh = new Map();
+  for (const mark of surfaceEffects.dirtMarks) {
+    const group = marksByMesh.get(mark.mesh) || [];
+    group.push(mark);
+    marksByMesh.set(mark.mesh, group);
+  }
+  const marks = [...marksByMesh.values()].sort((a, b) => b.length - a.length)[0] || [];
+  if (!marks.length) throw new Error("Não foi encontrada uma região de lataria para demonstrar a lavagem.");
+  surfaceEffects.dirtMarks = marks;
+  surfaceEffects.totalDirt = marks.length;
+  surfaceEffects.cleanedDirt = 0;
+  updateMission(surfaceEffects.getProgress());
+
+  const toolIcons = { water: "bucket", soap: "soap", sponge: "sponge", cloth: "cloth" };
   for (const tool of ["water", "soap", "sponge", "water", "water"]) {
     const button = hud.querySelector('[data-tool="' + tool + '"]');
     if (button) await presentationDirector.click(button, 450);
+    presentationCursor.innerHTML = '<img src="./images/icons/' + toolIcons[tool] + '.svg" alt="">';
     for (const mark of marks) {
       if (presentationDirector.cancelled) return;
       if (mark.removed && tool !== "water") continue;
@@ -1022,6 +1039,7 @@ async function presentWash() {
   const clothButton = hud.querySelector('[data-tool="cloth"]');
   if (clothButton && !clothButton.classList.contains("locked")) {
     await presentationDirector.click(clothButton, 450);
+    presentationCursor.innerHTML = '<img src="./images/icons/cloth.svg" alt="">';
     for (const mark of marks) {
       const worldPoint = mark.position.clone().applyMatrix4(carModel.matrixWorld);
       const projected = worldPoint.project(camera);
