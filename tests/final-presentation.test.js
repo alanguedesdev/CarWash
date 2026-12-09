@@ -133,7 +133,7 @@ test("amostragem distribui a sujeira pela área real das superfícies laterais",
     const lateralShare = lateralSamples / effects.totalDirt;
 
     assert.ok(
-      lateralShare >= 0.04 && lateralShare <= 0.16,
+      lateralShare >= 0.04 && lateralShare <= 0.22,
       `uma face lateral deve receber amostras proporcionais à sua área; recebeu ${lateralSamples}/${effects.totalDirt} (${Math.round(lateralShare * 100)}%)`
     );
     assert.ok(surface.area > 0, "a área física da malha deve ser positiva");

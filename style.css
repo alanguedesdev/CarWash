@@ -3434,3 +3434,58 @@ body {
 .achievement-card-icon img{width:28px;height:28px;display:block}
 @media(max-width:900px){.tool-icon img{width:23px;height:23px}.business-stat-icon img{width:18px;height:18px}}
 @media(max-width:560px){.menu-quick-actions button span img{width:20px;height:20px}}
+
+
+/* Modo apresentação: botão de entrada e cursor ampliado para gravação/projetor. */
+#presentation-start[hidden], #presentation-cursor[hidden] { display: none !important; }
+#presentation-start {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 10px;
+  padding: 10px 14px;
+  border: 2px solid #fff0c9;
+  border-bottom: 5px solid #a95e2d;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #ffe477, #f4b82f);
+  color: #29434a;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: .5px;
+  cursor: pointer;
+  box-shadow: 0 5px 14px rgba(20, 40, 45, .2);
+}
+#presentation-start:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-1px); }
+#presentation-start:disabled { opacity: .75; cursor: progress; }
+#presentation-cursor {
+  position: fixed;
+  z-index: 10000;
+  display: block;
+  width: 42px;
+  height: 42px;
+  margin: 0;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: rgba(255, 198, 45, .28);
+  box-shadow: 0 0 0 3px rgba(29, 61, 71, .88), 0 0 22px 8px rgba(255, 190, 35, .55);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition: left 420ms cubic-bezier(.2,.75,.25,1), top 420ms cubic-bezier(.2,.75,.25,1);
+}
+#presentation-cursor span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #ff9d22;
+  transform: translate(-50%, -50%);
+}
+#presentation-cursor.is-pulsing { animation: presentation-cursor-pulse 620ms ease-in-out infinite alternate; }
+@keyframes presentation-cursor-pulse {
+  from { box-shadow: 0 0 0 3px rgba(29,61,71,.88), 0 0 14px 4px rgba(255,190,35,.42); }
+  to { box-shadow: 0 0 0 7px rgba(255,255,255,.72), 0 0 30px 12px rgba(255,190,35,.85); }
+}

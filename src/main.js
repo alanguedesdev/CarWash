@@ -3,12 +3,14 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import SurfaceEffects from "./systems/SurfaceEffects.js";
 import CareerSystem from "./systems/CareerSystem.js";
 import SceneManager from "./systems/SceneManager.js";
+import PresentationDirector from "./systems/PresentationDirector.js";
 import { CUSTOMERS } from "./data/customers.js";
 import { getCustomerAvatar, setCustomerAvatarImages } from "./data/customerPresentation.js";
 import { prepareDemoCareer } from "./config/DemoPresentationPreset.js";
 import "./../style.css";
 
 const root = document.querySelector("#game");
+const presentationRequested = new URLSearchParams(window.location.search).get("presentation") === "1";
 
 if (!root) {
   throw new Error('Elemento "#game" não encontrado no index.html.');
@@ -325,6 +327,7 @@ hud.innerHTML = `
       <div class="menu-feature-row"><span><img src="./images/icons/drop.svg" alt="" aria-hidden="true"> Lavagem manual</span><span><img src="./images/icons/star.svg" alt="" aria-hidden="true"> Reputação</span><span><img src="./images/icons/chart.svg" alt="" aria-hidden="true"> Evolução</span></div>
       <div id="menu-progress"></div>
       <button id="play-game"><span>COMEÇAR A JOGAR</span><b>→</b></button>
+      <button id="presentation-start" type="button" hidden>▶ INICIAR MODO APRESENTAÇÃO</button>
       <small class="menu-hint">TOQUE PARA CONTINUAR</small>
     </div>
     <div class="main-menu-footer"><span>CAR WASH</span><i></i><span>LAVE · EVOLUA · CONQUISTE</span></div>
@@ -394,6 +397,27 @@ const career = new CareerSystem(hud, {
     if (brushStatus) brushStatus.textContent = brushUnlocked ? "Adquirida" : "Bloqueada";
   },
 });
+
+const presentationCursor = document.createElement("div");
+presentationCursor.id = "presentation-cursor";
+presentationCursor.setAttribute("aria-hidden", "true");
+presentationCursor.innerHTML = '<span></span>';
+hud.appendChild(presentationCursor);
+presentationCursor.hidden = true;
+const presentationStartButton = hud.querySelector("#presentation-start");
+const presentationDirector = new PresentationDirector({
+  root: hud,
+  cursor: presentationCursor,
+  speed: Number(new URLSearchParams(window.location.search).get("presentationSpeed")) || 1,
+});
+if (presentationRequested) {
+  career.stats.balance = 3000;
+  career.stats.completedJobs = 13;
+  career.stats.reputation = 4.8;
+  career.stats.purchasedUpgrades = [];
+  career.render();
+  presentationStartButton.hidden = false;
+}
 
 // Feedback compacto de compra: observa o resultado do fluxo original da loja.
 const purchaseToast = document.createElement("aside");
@@ -959,6 +983,130 @@ nextWashButton.addEventListener("click", async () => {
   nextWashButton.disabled = false;
   await openCustomerDialogue();
 });
+
+async function waitForPresentationAssets(timeout = 30000) {
+  const started = Date.now();
+  while ((!carModel || !surfaceEffects || !surfaceEffects.dirtMarks.length) && Date.now() - started < timeout) await wait(200);
+  if (!carModel || !surfaceEffects || !surfaceEffects.dirtMarks.length) throw new Error("O veículo ou as superfícies de lavagem não ficaram prontos.");
+}
+
+async function presentDialogue({ decline = false } = {}) {
+  await presentationDirector.click("#play-game", 1300);
+  for (let i = 0; i < currentCustomer.lines.length - 1; i++) await presentationDirector.click(dialogueNextButton, 850);
+  await presentationDirector.wait(900);
+  if (decline) {
+    await presentationDirector.click(declineServiceButton, 3300);
+    for (let i = 0; i < currentCustomer.lines.length - 1; i++) await presentationDirector.click(dialogueNextButton, 850);
+  }
+  await presentationDirector.click(acceptServiceButton, 1600);
+}
+
+async function presentWash() {
+  if (activeScene !== "wash" || !surfaceEffects) throw new Error("A lavagem não está ativa.");
+  const marks = [...surfaceEffects.dirtMarks];
+  for (const tool of ["water", "soap", "sponge", "water"]) {
+    const button = hud.querySelector('[data-tool="' + tool + '"]');
+    if (button) await presentationDirector.click(button, 450);
+    for (const mark of marks) {
+      if (presentationDirector.cancelled) return;
+      if (mark.removed && tool !== "water") continue;
+      const worldPoint = mark.position.clone().applyMatrix4(carModel.matrixWorld);
+      const projected = worldPoint.project(camera);
+      const rect = renderer.domElement.getBoundingClientRect();
+      const x = rect.left + ((projected.x + 1) / 2) * rect.width;
+      const y = rect.top + ((1 - projected.y) / 2) * rect.height;
+      await presentationDirector.point(x, y, 18);
+      surfaceEffects.applyToolAtPoint(mark.mesh, mark.position, mark.normal, tool, tool === "water" ? 0.29 : 0.62);
+      updateMission(surfaceEffects.getProgress());
+    }
+    await presentationDirector.wait(700);
+  }
+  updateMission(surfaceEffects.getProgress());
+  // A flanela é demonstrada como acabamento opcional: não altera a porcentagem.
+  const clothButton = hud.querySelector('[data-tool="cloth"]');
+  if (clothButton && !clothButton.classList.contains("locked")) {
+    await presentationDirector.click(clothButton, 450);
+    for (const mark of marks) {
+      const worldPoint = mark.position.clone().applyMatrix4(carModel.matrixWorld);
+      const projected = worldPoint.project(camera);
+      const rect = renderer.domElement.getBoundingClientRect();
+      await presentationDirector.point(
+        rect.left + ((projected.x + 1) / 2) * rect.width,
+        rect.top + ((1 - projected.y) / 2) * rect.height,
+        12
+      );
+      surfaceEffects.applyToolAtPoint(mark.mesh, mark.position, mark.normal, "cloth", 0.62);
+    }
+  }
+  surfaceEffects.clearDemoWashResidue();
+  updateMission(surfaceEffects.getProgress());
+  if (surfaceEffects.getProgress().remaining === 0 && surfaceEffects.getFoamCount() === 0) await finishMission();
+  else throw new Error("A lavagem demonstrativa não atingiu 100% de limpeza.");
+}
+
+async function runPresentationDemo() {
+  if (presentationDirector.running) return;
+  presentationDirector.running = true;
+  presentationDirector.cancelled = false;
+  presentationStartButton.disabled = true;
+  presentationStartButton.textContent = "APRESENTAÇÃO EM ANDAMENTO…";
+  presentationCursor.hidden = false;
+  try {
+    await waitForPresentationAssets();
+    await presentationDirector.click('[data-menu-action="instructions"]', 2200);
+    await presentationDirector.click(".menu-info-close", 450);
+    await presentationDirector.click('[data-menu-action="achievements"]', 2200);
+    await presentationDirector.click(".menu-info-close", 450);
+    await presentationDirector.click('[data-menu-action="shop"]', 2400);
+    for (const upgrade of ["drying-cloth", "professional-brush", "pressure-washer", "second-bay", "support-team", "business-expansion"]) {
+      const buy = career.shopItems.querySelector('[data-buy-upgrade="' + upgrade + '"]');
+      if (buy && !buy.disabled) {
+        await presentationDirector.click(buy, 850);
+        await presentationDirector.click(".purchase-toast-close", 300);
+      }
+    }
+    await presentationDirector.click(".shop-close", 600);
+    for (const toolName of ["brush", "pressure"]) {
+      const toolButton = hud.querySelector('[data-tool="' + toolName + '"]');
+      if (toolButton) {
+        await presentationDirector.moveTo(toolButton, { pulse: true });
+        await presentationDirector.wait(900);
+      }
+    }
+
+    await presentDialogue({ decline: true });
+    carPivot.rotation.y = -0.22;
+    platform.rotation.y = carPivot.rotation.y;
+    await presentationDirector.wait(650);
+    await presentationDirector.click("#reset-car", 550);
+    await presentWash();
+    await presentationDirector.click("#claim-reward", 1500);
+    await presentationDirector.wait(1400);
+    await presentationDirector.click("#next-wash", 2700);
+    for (let i = 0; i < currentCustomer.lines.length - 1; i++) await presentationDirector.click(dialogueNextButton, 850);
+    await presentationDirector.click(acceptServiceButton, 1600);
+    await presentWash();
+    await presentationDirector.click("#claim-reward", 1500);
+    await presentationDirector.wait(1600);
+    await presentationDirector.click("#return-to-menu", 1500);
+    await presentationDirector.click('[data-menu-action="achievements"]', 2200);
+    await presentationDirector.click(".menu-info-close", 500);
+    await presentationDirector.click('[data-menu-action="shop"]', 2400);
+    await presentationDirector.wait(3500);
+    await presentationDirector.click(".shop-close", 500);
+    setMessage("Demonstração concluída. O jogo está pronto para uma nova partida.");
+  } catch (error) {
+    console.error("[CarWash Presentation] Falha na demonstração:", error);
+    setMessage("A demonstração foi interrompida: " + error.message);
+  } finally {
+    presentationDirector.running = false;
+    presentationCursor.classList.remove("is-pulsing");
+    presentationCursor.hidden = true;
+    presentationStartButton.disabled = false;
+    presentationStartButton.textContent = "▶ REINICIAR MODO APRESENTAÇÃO";
+  }
+}
+presentationStartButton?.addEventListener("click", runPresentationDemo);
 
 // Centralizar o carro
 hud.querySelector("#reset-car").addEventListener("click", () => {
