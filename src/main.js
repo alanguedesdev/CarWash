@@ -1059,7 +1059,10 @@ async function runPresentationDemo() {
     await presentationDirector.click('[data-menu-action="shop"]', 2400);
     for (const upgrade of ["drying-cloth", "professional-brush", "pressure-washer", "second-bay", "support-team", "business-expansion"]) {
       const buy = career.shopItems.querySelector('[data-buy-upgrade="' + upgrade + '"]');
-      if (buy && !buy.disabled) {\n        await presentationDirector.click(buy, 850);\n        await presentationDirector.click(".purchase-toast-close", 300);\n      }
+      if (buy && !buy.disabled) {
+        await presentationDirector.click(buy, 850);
+        await presentationDirector.click(".purchase-toast-close", 300);
+      }
     }
     await presentationDirector.click(".shop-close", 600);
 
