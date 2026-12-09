@@ -991,11 +991,11 @@ async function waitForPresentationAssets(timeout = 30000) {
 }
 
 async function presentDialogue({ decline = false } = {}) {
-  await openCustomerDialogue();
+  await presentationDirector.click("#play-game", 1300);
   for (let i = 0; i < currentCustomer.lines.length - 1; i++) await presentationDirector.click(dialogueNextButton, 850);
   await presentationDirector.wait(900);
   if (decline) {
-    await presentationDirector.click(declineServiceButton, 1700);
+    await presentationDirector.click(declineServiceButton, 3300);
     for (let i = 0; i < currentCustomer.lines.length - 1; i++) await presentationDirector.click(dialogueNextButton, 850);
   }
   await presentationDirector.click(acceptServiceButton, 1600);
@@ -1021,7 +1021,6 @@ async function presentWash() {
     }
     await presentationDirector.wait(700);
   }
-  surfaceEffects.clearDemoWashResidue();
   updateMission(surfaceEffects.getProgress());
   // A flanela é demonstrada como acabamento opcional: não altera a porcentagem.
   const clothButton = hud.querySelector('[data-tool="cloth"]');
@@ -1039,6 +1038,8 @@ async function presentWash() {
       surfaceEffects.applyToolAtPoint(mark.mesh, mark.position, mark.normal, "cloth", 0.62);
     }
   }
+  surfaceEffects.clearDemoWashResidue();
+  updateMission(surfaceEffects.getProgress());
   if (surfaceEffects.getProgress().remaining === 0 && surfaceEffects.getFoamCount() === 0) await finishMission();
   else throw new Error("A lavagem demonstrativa não atingiu 100% de limpeza.");
 }
@@ -1065,6 +1066,13 @@ async function runPresentationDemo() {
       }
     }
     await presentationDirector.click(".shop-close", 600);
+    for (const toolName of ["brush", "pressure"]) {
+      const toolButton = hud.querySelector('[data-tool="' + toolName + '"]');
+      if (toolButton) {
+        await presentationDirector.moveTo(toolButton, { pulse: true });
+        await presentationDirector.wait(900);
+      }
+    }
 
     await presentDialogue({ decline: true });
     carPivot.rotation.y = -0.22;
@@ -1074,7 +1082,7 @@ async function runPresentationDemo() {
     await presentWash();
     await presentationDirector.click("#claim-reward", 1500);
     await presentationDirector.wait(1400);
-    await presentationDirector.click("#next-wash", 1900);
+    await presentationDirector.click("#next-wash", 2700);
     for (let i = 0; i < currentCustomer.lines.length - 1; i++) await presentationDirector.click(dialogueNextButton, 850);
     await presentationDirector.click(acceptServiceButton, 1600);
     await presentWash();
@@ -1093,6 +1101,7 @@ async function runPresentationDemo() {
   } finally {
     presentationDirector.running = false;
     presentationCursor.classList.remove("is-pulsing");
+    presentationCursor.hidden = true;
     presentationStartButton.disabled = false;
     presentationStartButton.textContent = "▶ REINICIAR MODO APRESENTAÇÃO";
   }
