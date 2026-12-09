@@ -48,9 +48,12 @@ test("retorno ao menu e próximo atendimento reutilizam o fluxo atual", () => {
   assert.match(main, /await openCustomerDialogue\(\)/);
 });
 
-test("a lavagem normal concentra as amostras na região lateral demonstrativa", () => {
-  assert.match(main, /attachModel\(carModel, \{ demoWashRegion: true \}\)/);
-  assert.match(readFileSync(new URL("../src/systems/SurfaceEffects.js", import.meta.url), "utf8"), /this\.demoWashPreset = Boolean\(demoWashRegion\)/);
+test("a apresentação seleciona uma única peça real do GLB e acompanha a ferramenta", () => {
+  assert.match(main, /const marksByMesh = new Map\(\)/);
+  assert.match(main, /surfaceEffects\.dirtMarks = marks/);
+  assert.match(main, /surfaceEffects\.totalDirt = marks\.length/);
+  assert.match(main, /toolIcons = \{ water: "bucket", soap: "soap", sponge: "sponge", cloth: "cloth" \}/);
+  assert.doesNotMatch(main, /attachModel\(carModel, \{ demoWashRegion: true \}\)/);
 });
 
 test("passadas manuais interpolam com espaçamento menor e pincéis contínuos", () => {
