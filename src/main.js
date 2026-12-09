@@ -403,7 +403,7 @@ presentationCursor.id = "presentation-cursor";
 presentationCursor.setAttribute("aria-hidden", "true");
 presentationCursor.innerHTML = '<span></span>';
 hud.appendChild(presentationCursor);
-presentationCursor.hidden = !presentationRequested;
+presentationCursor.hidden = true;
 const presentationStartButton = hud.querySelector("#presentation-start");
 const presentationDirector = new PresentationDirector({
   root: hud,
