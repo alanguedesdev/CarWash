@@ -2,8 +2,8 @@ import * as THREE from "three";
 import ProceduralWashMaterial from "./ProceduralWashMaterial.js";
 
 const DIRT_COUNT = 90;
-const RADIUS = 0.62;
-const WATER_RADIUS = 0.29;
+const RADIUS = 0.78;
+const WATER_RADIUS = 0.52;
 
 export default class SurfaceEffects {
   constructor({ onProgress = () => {}, onMessage = () => {} } = {}) {
@@ -56,6 +56,7 @@ export default class SurfaceEffects {
   attachModel(model, { dirtProfile = this.dirtProfile, demoWashRegion = false } = {}) {
     this.dispose();
     this.dirtProfile = ["mud", "soot", "tar", "debris"].includes(dirtProfile) ? dirtProfile : "mud";
+    this.demoWashPreset = Boolean(demoWashRegion);
     this.disposed = false;
     this.model = model;
     this.surfaces = new Map();
@@ -305,7 +306,7 @@ export default class SurfaceEffects {
     const previous = this.lastBrushHit;
     const canBridge = previous && previous.tool === tool && previous.mesh === mesh;
     const distance = canBridge ? previous.point.distanceTo(point) : 0;
-    const spacing = Math.max(baseRadius * 0.24, 0.03);
+    const spacing = Math.max(baseRadius * 0.12, 0.015);
     const steps = canBridge ? Math.min(128, Math.max(1, Math.ceil(distance / spacing))) : 1;
     let changed = false;
 
