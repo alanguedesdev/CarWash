@@ -39,7 +39,7 @@ export default class PresentationDirector {
     return true;
   }
 
-  async point(x, y, pause = 45) {
+  async point(x, y, pause = 85) {
     if (!this.cursor) return;
     this.cursor.style.left = `${x}px`;
     this.cursor.style.top = `${y}px`;
