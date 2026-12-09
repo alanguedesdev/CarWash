@@ -3563,3 +3563,6 @@ body {
   .shop-item button { padding: 5px 7px; font-size: 9px; }
 }
 #presentation-cursor { transition: left 70ms linear, top 70ms linear, transform 180ms ease; }
+
+#presentation-cursor img { display:block; width:30px; height:30px; object-fit:contain; filter:drop-shadow(0 2px 3px rgba(0,0,0,.55)); }
+@media (max-width: 560px) { #presentation-cursor img { width:26px; height:26px; } }
