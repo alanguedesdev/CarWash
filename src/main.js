@@ -403,6 +403,7 @@ presentationCursor.id = "presentation-cursor";
 presentationCursor.setAttribute("aria-hidden", "true");
 presentationCursor.innerHTML = '<span></span>';
 hud.appendChild(presentationCursor);
+presentationCursor.hidden = !presentationRequested;
 const presentationStartButton = hud.querySelector("#presentation-start");
 const presentationDirector = new PresentationDirector({
   root: hud,
@@ -1022,12 +1023,30 @@ async function presentWash() {
   }
   surfaceEffects.clearDemoWashResidue();
   updateMission(surfaceEffects.getProgress());
+  // A flanela é demonstrada como acabamento opcional: não altera a porcentagem.
+  const clothButton = hud.querySelector('[data-tool="cloth"]');
+  if (clothButton && !clothButton.classList.contains("locked")) {
+    await presentationDirector.click(clothButton, 450);
+    for (const mark of marks) {
+      const worldPoint = mark.position.clone().applyMatrix4(carModel.matrixWorld);
+      const projected = worldPoint.project(camera);
+      const rect = renderer.domElement.getBoundingClientRect();
+      await presentationDirector.point(
+        rect.left + ((projected.x + 1) / 2) * rect.width,
+        rect.top + ((1 - projected.y) / 2) * rect.height,
+        12
+      );
+      surfaceEffects.applyToolAtPoint(mark.mesh, mark.position, mark.normal, "cloth", 0.62);
+    }
+  }
   if (surfaceEffects.getProgress().remaining === 0 && surfaceEffects.getFoamCount() === 0) await finishMission();
   else throw new Error("A lavagem demonstrativa não atingiu 100% de limpeza.");
 }
 
 async function runPresentationDemo() {
   if (presentationDirector.running) return;
+  presentationDirector.running = true;
+  presentationDirector.cancelled = false;
   presentationStartButton.disabled = true;
   presentationStartButton.textContent = "APRESENTAÇÃO EM ANDAMENTO…";
   presentationCursor.hidden = false;
