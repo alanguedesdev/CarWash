@@ -573,7 +573,7 @@ async function transitionTo(nextScene, label) {
   sceneTransition.classList.add("is-visible");
   await wait(500);
 
-  sceneManager.show(nextScene); activeScene=nextScene; carPivot.visible=nextScene==="wash"||nextScene==="delivery"; if(nextScene==="menu")updateMenuProgress(); hud.classList.toggle("scene-menu",nextScene==="menu"); hud.classList.toggle("scene-dialogue",nextScene==="dialogue"); hud.classList.toggle("scene-wash",nextScene==="wash"); hud.classList.toggle("scene-reception",nextScene==="menu"||nextScene==="dialogue"); hud.classList.toggle("scene-delivery",nextScene==="delivery");
+  sceneManager.show(nextScene); activeScene=nextScene; carPivot.visible=nextScene==="wash"||nextScene==="delivery"; if(nextScene==="menu")updateMenuProgress(); hud.classList.toggle("scene-menu",nextScene==="menu"); hud.classList.toggle("scene-dialogue",nextScene==="dialogue"); hud.classList.toggle("scene-wash",nextScene==="wash"); hud.classList.toggle("scene-reception",nextScene==="reception"); hud.classList.toggle("scene-delivery",nextScene==="delivery");
 
   await wait(120);
   sceneTransition.classList.remove("is-visible");
@@ -614,7 +614,7 @@ async function acceptCustomerService(){
   claimRewardButton.textContent="Receber recompensa";
   completionNote.textContent="Lavagem completa finalizada.";
   setTool(null);
-  const attached=surfaceEffects.attachModel(carModel);
+  const attached=surfaceEffects.attachModel(carModel, { demoWashRegion: true });
   if(!attached) {
     showLoadError("Não foi possível preparar a lavagem deste serviço.");
   } else {
@@ -969,17 +969,13 @@ async function returnToMainMenu(label = "Voltando ao lava-jato...") {
 
 returnToMenuButton.addEventListener("click", async () => {
   if (!rewardClaimed) return;
-  completionPanel.hidden = true;
-  mainMenu.hidden = false;
-  await transitionTo("menu", "Voltando ao lava-jato...");
+  await returnToMainMenu("Voltando ao lava-jato...");
 });
 
 nextWashButton.addEventListener("click", async () => {
   if (!rewardClaimed) return;
   nextWashButton.disabled = true;
-  completionPanel.hidden = true;
-  mainMenu.hidden = false;
-  await transitionTo("menu", "Preparando o próximo atendimento...");
+  await returnToMainMenu("Preparando o próximo atendimento...");
   nextWashButton.disabled = false;
   await openCustomerDialogue();
 });
@@ -1004,7 +1000,7 @@ async function presentDialogue({ decline = false } = {}) {
 async function presentWash() {
   if (activeScene !== "wash" || !surfaceEffects) throw new Error("A lavagem não está ativa.");
   const marks = [...surfaceEffects.dirtMarks];
-  for (const tool of ["water", "soap", "sponge", "water"]) {
+  for (const tool of ["water", "soap", "sponge", "water", "water"]) {
     const button = hud.querySelector('[data-tool="' + tool + '"]');
     if (button) await presentationDirector.click(button, 450);
     for (const mark of marks) {
@@ -1016,7 +1012,7 @@ async function presentWash() {
       const x = rect.left + ((projected.x + 1) / 2) * rect.width;
       const y = rect.top + ((1 - projected.y) / 2) * rect.height;
       await presentationDirector.point(x, y, 18);
-      surfaceEffects.applyToolAtPoint(mark.mesh, mark.position, mark.normal, tool, tool === "water" ? 0.29 : 0.62);
+      surfaceEffects.applyToolAtPoint(mark.mesh, mark.position, mark.normal, tool, tool === "water" ? 0.58 : 0.82);
       updateMission(surfaceEffects.getProgress());
     }
     await presentationDirector.wait(700);
@@ -1035,7 +1031,7 @@ async function presentWash() {
         rect.top + ((1 - projected.y) / 2) * rect.height,
         12
       );
-      surfaceEffects.applyToolAtPoint(mark.mesh, mark.position, mark.normal, "cloth", 0.62);
+      surfaceEffects.applyToolAtPoint(mark.mesh, mark.position, mark.normal, "cloth", 0.82);
     }
   }
   surfaceEffects.clearDemoWashResidue();
