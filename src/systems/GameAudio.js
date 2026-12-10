@@ -203,6 +203,62 @@ export default class GameAudio {
     osc.start(); osc.stop(ctx.currentTime + duration + 0.02);
   }
 
+  playWaterSplash() {
+    const ctx = this.context;
+    if (!ctx || ctx.state !== "running") return;
+
+    const startAt = ctx.currentTime;
+    const duration = 0.62;
+
+    // Fluxo principal: ruído filtrado, entrada macia e variação orgânica de volume.
+    const flow = ctx.createBufferSource();
+    const flowFilter = ctx.createBiquadFilter();
+    const flowGain = ctx.createGain();
+    flow.buffer = this.noiseBuffer(duration);
+    flowFilter.type = "lowpass";
+    flowFilter.frequency.setValueAtTime(980, startAt);
+    flowFilter.frequency.exponentialRampToValueAtTime(460, startAt + duration);
+    flowFilter.Q.value = 0.42;
+    flowGain.gain.setValueAtTime(0.0001, startAt);
+    flowGain.gain.linearRampToValueAtTime(0.034, startAt + 0.085);
+    flowGain.gain.setValueAtTime(0.034, startAt + 0.19);
+    flowGain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
+    flow.connect(flowFilter);
+    flowFilter.connect(flowGain);
+    flowGain.connect(this.master);
+
+    const flowLfo = ctx.createOscillator();
+    const flowDepth = ctx.createGain();
+    flowLfo.type = "sine";
+    flowLfo.frequency.setValueAtTime(3.1, startAt);
+    flowDepth.gain.setValueAtTime(0.006, startAt);
+    flowLfo.connect(flowDepth);
+    flowDepth.connect(flowGain.gain);
+
+    // Respingos suaves sobre a lataria: camada curta, sem transiente percussivo.
+    const splash = ctx.createBufferSource();
+    const splashFilter = ctx.createBiquadFilter();
+    const splashGain = ctx.createGain();
+    splash.buffer = this.noiseBuffer(0.34);
+    splashFilter.type = "bandpass";
+    splashFilter.frequency.setValueAtTime(1450, startAt + 0.025);
+    splashFilter.frequency.exponentialRampToValueAtTime(920, startAt + 0.34);
+    splashFilter.Q.value = 0.62;
+    splashGain.gain.setValueAtTime(0.0001, startAt);
+    splashGain.gain.linearRampToValueAtTime(0.012, startAt + 0.075);
+    splashGain.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.34);
+    splash.connect(splashFilter);
+    splashFilter.connect(splashGain);
+    splashGain.connect(this.master);
+
+    flow.start(startAt);
+    flow.stop(startAt + duration + 0.02);
+    flowLfo.start(startAt);
+    flowLfo.stop(startAt + duration);
+    splash.start(startAt + 0.015);
+    splash.stop(startAt + 0.36);
+  }
+
   playTool(tool) {
     if (!this.enabled || !this.context || this.context.state !== "running") return;
     const now = performance.now();
@@ -211,9 +267,7 @@ export default class GameAudio {
     this.lastEffectAt.set(tool, now);
 
     if (tool === "water") {
-      // Água caindo e escorrendo: ruído amplo com brilho de respingos.
-      this.playNoise({ duration: 0.42, frequency: 1250, endFrequency: 620, q: 0.35, volume: 0.085, type: "lowpass" });
-      this.playNoise({ duration: 0.16, frequency: 3600, endFrequency: 1800, q: 0.5, volume: 0.018, type: "highpass", attack: 0.008 });
+      this.playWaterSplash();
     } else if (tool === "pressure") {
       // Motor elétrico grave + jato fino e intenso.
       this.playMotor(0.38, 0.035);
