@@ -79,7 +79,7 @@ test("cursor de ferramenta fica restrito à lavagem e cursor da apresentação v
 });
 
 test("modo apresentação usa ritmo mais lento e pausas maiores entre os pontos da lavagem", () => {
-  assert.match(main, /get\("presentationSpeed"\)\) \|\| 1\.6/);
+  assert.ok(main.includes('get("presentationSpeed")) || 1.8'));
   assert.match(main, /presentationDirector\.point\(x, y, 70\)/);
   assert.match(director, /await this\.wait\(520\)/);
   assert.match(styles, /#presentation-cursor\.is-moving/);
