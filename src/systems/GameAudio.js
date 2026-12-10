@@ -2,10 +2,12 @@ export default class GameAudio {
   constructor() {
     this.context = null;
     this.master = null;
-    this.ambientGain = null;
-    this.ambientNodes = [];
+    this.musicBus = null;
+    this.musicTimer = null;
+    this.nextMusicStart = 0;
     this.enabled = true;
     this.lastEffectAt = new Map();
+    this.musicEnabled = true;
   }
 
   start() {
@@ -18,42 +20,98 @@ export default class GameAudio {
       this.master = this.context.createGain();
       this.master.gain.value = 0.72;
       this.master.connect(this.context.destination);
-      this.startAmbient();
+      this.startMusic();
     }
 
-    if (this.context.state === "suspended") this.context.resume().catch(() => {});
+    if (this.context.state === "suspended") {
+      this.context.resume().then(() => this.startMusic()).catch(() => {});
+    }
   }
 
-  startAmbient() {
-    if (!this.context || this.ambientNodes.length) return;
-    const ctx = this.context;
-    const bus = ctx.createGain();
-    bus.gain.value = 0.045;
-    bus.connect(this.master);
-    this.ambientGain = bus;
+  startMusic() {
+    if (!this.context || !this.musicEnabled || this.musicBus) return;
 
-    // Ambiência original sintetizada: um pad harmônico discreto e contínuo,
-    // sem melodia ou batida, para não competir com os efeitos da lavagem.
-    [110, 164.81, 220].forEach((frequency, index) => {
-      const oscillator = ctx.createOscillator();
-      const gain = ctx.createGain();
-      oscillator.type = "sine";
-      oscillator.frequency.value = frequency;
-      gain.gain.value = [0.32, 0.2, 0.11][index];
-      oscillator.connect(gain);
-      gain.connect(bus);
-      oscillator.start();
-      this.ambientNodes.push(oscillator, gain);
+    const ctx = this.context;
+    this.musicBus = ctx.createGain();
+    this.musicBus.gain.value = 0.13;
+    this.musicBus.connect(this.master);
+
+    // Trilha original em estilo arcade/gerenciamento: alegre, leve e cíclica.
+    // A sequência é sintetizada localmente, sem depender de arquivos externos.
+    this.nextMusicStart = ctx.currentTime + 0.12;
+    this.scheduleMusicLoop();
+  }
+
+  scheduleMusicLoop() {
+    if (!this.context || !this.musicBus || this.context.state !== "running") return;
+
+    const ctx = this.context;
+    const beat = 60 / 112;
+    const loopDuration = beat * 16;
+    const startAt = Math.max(this.nextMusicStart, ctx.currentTime + 0.08);
+    const melody = [
+      392, 494, 587, 494, 440, 494, 659, 587,
+      392, 494, 587, 659, 587, 494, 440, 392,
+      330, 392, 494, 587, 494, 392, 440, 494,
+      587, 659, 784, 659, 587, 494, 440, 494,
+    ];
+    const roots = [98, 73.42, 82.41, 87.31];
+    const chords = [
+      [392, 494, 587],
+      [293.66, 369.99, 440],
+      [329.63, 392, 493.88],
+      [349.23, 440, 523.25],
+    ];
+
+    melody.forEach((frequency, index) => {
+      const at = startAt + index * (beat / 2);
+      this.playMusicNote(frequency, at, beat * 0.34, 0.17, "triangle");
     });
 
-    const lfo = ctx.createOscillator();
-    const lfoGain = ctx.createGain();
-    lfo.frequency.value = 0.12;
-    lfoGain.gain.value = 0.008;
-    lfo.connect(lfoGain);
-    lfoGain.connect(bus.gain);
-    lfo.start();
-    this.ambientNodes.push(lfo, lfoGain);
+    for (let bar = 0; bar < 4; bar++) {
+      const barAt = startAt + bar * beat * 4;
+      const chordGain = 0.045;
+      chords[bar].forEach((frequency) => {
+        this.playMusicNote(frequency, barAt, beat * 3.5, chordGain, "sine");
+      });
+
+      for (let step = 0; step < 4; step++) {
+        const at = barAt + step * beat;
+        this.playMusicNote(roots[bar], at, beat * 0.65, 0.2, "triangle");
+      }
+    }
+
+    this.nextMusicStart = startAt + loopDuration;
+    window.clearTimeout(this.musicTimer);
+    this.musicTimer = window.setTimeout(
+      () => this.scheduleMusicLoop(),
+      Math.max(100, (loopDuration - 0.8) * 1000)
+    );
+  }
+
+  playMusicNote(frequency, startAt, duration, volume, type) {
+    const ctx = this.context;
+    if (!ctx || !this.musicBus) return;
+
+    const oscillator = ctx.createOscillator();
+    const gain = ctx.createGain();
+    const filter = ctx.createBiquadFilter();
+
+    oscillator.type = type;
+    oscillator.frequency.setValueAtTime(frequency, startAt);
+    filter.type = "lowpass";
+    filter.frequency.value = type === "triangle" ? 1800 : 1100;
+
+    gain.gain.setValueAtTime(0.0001, startAt);
+    gain.gain.linearRampToValueAtTime(volume, startAt + 0.018);
+    gain.gain.setValueAtTime(volume * 0.72, startAt + Math.max(0.025, duration * 0.55));
+    gain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
+
+    oscillator.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.musicBus);
+    oscillator.start(startAt);
+    oscillator.stop(startAt + duration + 0.03);
   }
 
   noiseBuffer(duration) {
@@ -128,11 +186,31 @@ export default class GameAudio {
 
   playUi(kind) {
     if (!this.enabled || !this.context || this.context.state !== "running") return;
+
     if (kind === "complete") {
       this.playTone({ frequency: 523, endFrequency: 659, duration: 0.18, volume: 0.055 });
       window.setTimeout(() => this.playTone({ frequency: 659, endFrequency: 784, duration: 0.22, volume: 0.05 }), 130);
     } else if (kind === "reward") {
       this.playTone({ frequency: 660, endFrequency: 880, duration: 0.16, volume: 0.045 });
+    } else if (kind === "purchase") {
+      // "Cha-ching": subida brilhante seguida por duas moedas curtas.
+      this.playTone({ frequency: 740, endFrequency: 988, duration: 0.16, volume: 0.075, type: "triangle" });
+      window.setTimeout(() => {
+        if (this.context?.state !== "running") return;
+        this.playTone({ frequency: 1175, endFrequency: 1397, duration: 0.19, volume: 0.065, type: "sine" });
+      }, 115);
+      window.setTimeout(() => {
+        if (this.context?.state !== "running") return;
+        this.playTone({ frequency: 1568, endFrequency: 1318, duration: 0.12, volume: 0.045, type: "triangle" });
+      }, 245);
     }
+  }
+
+  dispose() {
+    window.clearTimeout(this.musicTimer);
+    this.musicTimer = null;
+    this.musicBus = null;
+    if (this.context && this.context.state !== "closed") this.context.close().catch(() => {});
+    this.context = null;
   }
 }
