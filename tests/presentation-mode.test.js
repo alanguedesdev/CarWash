@@ -154,3 +154,10 @@ test("lavagem demonstrativa percorre a região em faixas contínuas e usa passad
   assert.match(main, /\{ tool: "soap", radius: 0\.9 \}/);
   assert.match(main, /await runPresentationWashPass\(path, pass\.tool, pass\.radius\)/);
 });
+
+test("lavagem automática mantém o fluxo de água durante cada passada e encerra mesmo se cancelada", () => {
+  const pass = main.slice(main.indexOf("async function runPresentationWashPass"), main.indexOf("async function presentWash"));
+  assert.match(pass, /if \(tool === "water"\) gameAudio\.startWaterFlow\(\)/);
+  assert.match(pass, /finally[\s\S]*?gameAudio\.stopWaterFlow\(\)/);
+  assert.match(pass, /if \(tool !== "water"\) gameAudio\.playTool\(tool\)/);
+});
