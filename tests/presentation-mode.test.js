@@ -29,7 +29,9 @@ test("roteiro mostra recusa, dois atendimentos, duas lavagens e recompensas", ()
 });
 
 test("lavagem demonstrativa respeita a sequência real de ferramentas", () => {
-  assert.match(main, /\{ tool: "water", radius: 0\.72 \}/);\n  assert.match(main, /\{ tool: "soap", radius: 0\.9 \}/);\n  assert.match(main, /\{ tool: "sponge", radius: 0\.9 \}/);
+  assert.match(main, /\{ tool: "water", radius: 0\.72 \}/);
+  assert.match(main, /\{ tool: "soap", radius: 0\.9 \}/);
+  assert.match(main, /\{ tool: "sponge", radius: 0\.9 \}/);
   assert.match(main, /surfaceEffects\.applyToolAtPoint\(mesh, point, normal, tool, brushRadius\)/);
   assert.match(main, /getProgress\(\)\.remaining === 0/);
   assert.match(main, /finishMission\(\)/);
