@@ -666,6 +666,7 @@ function updateMission(progress) {
 async function finishMission() {
   if (missionCompleted || activeScene !== "wash") return;
   missionCompleted = true;
+  gameAudio.playUi("complete");
   setTool(null);
   updateMission(surfaceEffects.getProgress());
   setMessage("Lavagem completa! Preparando a entrega.");
@@ -746,6 +747,7 @@ function useTool(event) {
   if (activeScene !== "wash" || !selectedTool || !surfaceEffects || missionCompleted) return;
   const hit = getCarHit(event);
   if (!hit) return;
+  gameAudio.playTool(selectedTool);
 
   if (selectedTool === "water") {
     surfaceEffects.applyTool(hit, "water");
@@ -959,6 +961,7 @@ claimRewardButton.addEventListener("click", () => {
   const credited = career.completeJob(80, 5);
   if (!credited) return;
   rewardClaimed = true;
+  gameAudio.playUi("reward");
   claimRewardButton.hidden = true;
   completionCopy.textContent = "Seu trabalho foi concluído com sucesso. A recompensa já foi adicionada à sua carreira.";
   completionMoney.textContent = career.currency.format(rewardAmount);
@@ -1050,7 +1053,8 @@ async function runPresentationWashPass(path, tool, brushRadius) {
     const x = rect.left + ((projected.x + 1) / 2) * rect.width;
     const y = rect.top + ((1 - projected.y) / 2) * rect.height;
     await presentationDirector.point(x, y, 22);
-    gameAudio.playTool(tool);\n    surfaceEffects.applyToolAtPoint(mesh, point, normal, tool, brushRadius);
+    gameAudio.playTool(tool);
+    surfaceEffects.applyToolAtPoint(mesh, point, normal, tool, brushRadius);
     updateMission(surfaceEffects.getProgress());
   };
 
@@ -1156,6 +1160,7 @@ async function rotateCarForPresentation(duration = 8000) {
 
 async function runPresentationDemo() {
   if (presentationDirector.running) return;
+  gameAudio.start();
   presentationDirector.running = true;
   presentationDirector.cancelled = false;
   presentationStartButton.disabled = true;
