@@ -1006,11 +1006,79 @@ async function presentDialogue({ decline = false } = {}) {
   await presentationDirector.click(acceptServiceButton, 1600);
 }
 
+function buildPresentationWashPath(marks) {
+  carModel.updateMatrixWorld(true);
+  const rect = renderer.domElement.getBoundingClientRect();
+  const projectedMarks = marks.map((mark) => {
+    const worldPoint = mark.position.clone().applyMatrix4(carModel.matrixWorld);
+    const projected = worldPoint.project(camera);
+    return {
+      mark,
+      x: rect.left + ((projected.x + 1) / 2) * rect.width,
+      y: rect.top + ((1 - projected.y) / 2) * rect.height,
+    };
+  }).sort((a, b) => a.y - b.y);
+
+  // Agrupa amostras em faixas horizontais e alterna o sentido:
+  // o cursor percorre a lataria em zigue-zague, em vez de saltar aleatoriamente.
+  const rows = [];
+  for (const item of projectedMarks) {
+    let row = rows[rows.length - 1];
+    if (!row || item.y - row.anchorY > 38) {
+      row = { anchorY: item.y, items: [] };
+      rows.push(row);
+    }
+    row.items.push(item);
+  }
+
+  return rows.flatMap((row, index) => {
+    row.items.sort((a, b) => a.x - b.x);
+    if (index % 2 === 1) row.items.reverse();
+    return row.items;
+  });
+}
+
+async function runPresentationWashPass(path, tool, brushRadius) {
+  if (!path.length) return;
+  const applyAt = async (mesh, point, normal) => {
+    if (presentationDirector.cancelled) return;
+    const worldPoint = point.clone().applyMatrix4(carModel.matrixWorld);
+    const projected = worldPoint.project(camera);
+    const rect = renderer.domElement.getBoundingClientRect();
+    const x = rect.left + ((projected.x + 1) / 2) * rect.width;
+    const y = rect.top + ((1 - projected.y) / 2) * rect.height;
+    await presentationDirector.point(x, y, 22);
+    surfaceEffects.applyToolAtPoint(mesh, point, normal, tool, brushRadius);
+    updateMission(surfaceEffects.getProgress());
+  };
+
+  const first = path[0].mark;
+  await applyAt(first.mesh, first.position, first.normal);
+  for (let index = 1; index < path.length; index++) {
+    if (presentationDirector.cancelled) return;
+    const previous = path[index - 1].mark;
+    const current = path[index].mark;
+    if (previous.mesh !== current.mesh) {
+      await applyAt(current.mesh, current.position, current.normal);
+      continue;
+    }
+
+    const distance = previous.position.distanceTo(current.position);
+    const spacing = Math.max(0.08, brushRadius * 0.32);
+    const steps = Math.max(1, Math.ceil(distance / spacing));
+    for (let step = 1; step <= steps; step++) {
+      const t = step / steps;
+      const point = previous.position.clone().lerp(current.position, t);
+      const normal = previous.normal.clone().lerp(current.normal, t).normalize();
+      await applyAt(current.mesh, point, normal);
+    }
+  }
+}
+
 async function presentWash() {
   if (activeScene !== "wash" || !surfaceEffects) throw new Error("A lavagem não está ativa.");
-  // A demonstração limpa uma única peça/região real do GLB, escolhida
-  // pela maior concentração de amostras. O restante do carro permanece
-  // jogável e sujo; não é necessário percorrer a lataria inteira.
+  // Mantém a região frontal escolhida pelo roteiro, mas percorre suas amostras
+  // em faixas contínuas para evitar marcas circulares isoladas e áreas sem cobertura.
   const marksByMesh = new Map();
   for (const mark of surfaceEffects.dirtMarks) {
     const group = marksByMesh.get(mark.mesh) || [];
@@ -1024,43 +1092,31 @@ async function presentWash() {
   surfaceEffects.cleanedDirt = 0;
   updateMission(surfaceEffects.getProgress());
 
+  const path = buildPresentationWashPath(marks);
   const toolIcons = { water: "bucket", soap: "soap", sponge: "sponge", cloth: "cloth" };
-  // O cursor ilustrado só representa ferramentas durante as passadas na lataria.
-  for (const tool of ["water", "soap", "sponge", "water", "water"]) {
-    const button = hud.querySelector('[data-tool="' + tool + '"]');
+  const passes = [
+    { tool: "water", radius: 0.72 },
+    { tool: "soap", radius: 0.9 },
+    { tool: "sponge", radius: 0.9 },
+    { tool: "water", radius: 0.72 },
+    { tool: "water", radius: 0.72 },
+  ];
+
+  for (const pass of passes) {
+    if (presentationDirector.cancelled) return;
+    const button = hud.querySelector('[data-tool="' + pass.tool + '"]');
     if (button) await presentationDirector.click(button, 450);
-    presentationCursor.innerHTML = '<img src="./images/icons/' + toolIcons[tool] + '.svg" alt="">';
-    for (const mark of marks) {
-      if (presentationDirector.cancelled) return;
-      if (mark.removed && tool !== "water") continue;
-      const worldPoint = mark.position.clone().applyMatrix4(carModel.matrixWorld);
-      const projected = worldPoint.project(camera);
-      const rect = renderer.domElement.getBoundingClientRect();
-      const x = rect.left + ((projected.x + 1) / 2) * rect.width;
-      const y = rect.top + ((1 - projected.y) / 2) * rect.height;
-      await presentationDirector.point(x, y, 70);
-      surfaceEffects.applyToolAtPoint(mark.mesh, mark.position, mark.normal, tool, tool === "water" ? 0.58 : 0.82);
-      updateMission(surfaceEffects.getProgress());
-    }
-    await presentationDirector.wait(1200);
+    presentationCursor.innerHTML = '<img src="./images/icons/' + toolIcons[pass.tool] + '.svg" alt="">';
+    await runPresentationWashPass(path, pass.tool, pass.radius);
+    await presentationDirector.wait(700);
   }
+
   updateMission(surfaceEffects.getProgress());
-  // A flanela é demonstrada como acabamento opcional: não altera a porcentagem.
   const clothButton = hud.querySelector('[data-tool="cloth"]');
   if (clothButton && !clothButton.classList.contains("locked")) {
     await presentationDirector.click(clothButton, 450);
     presentationCursor.innerHTML = '<img src="./images/icons/cloth.svg" alt="">';
-    for (const mark of marks) {
-      const worldPoint = mark.position.clone().applyMatrix4(carModel.matrixWorld);
-      const projected = worldPoint.project(camera);
-      const rect = renderer.domElement.getBoundingClientRect();
-      await presentationDirector.point(
-        rect.left + ((projected.x + 1) / 2) * rect.width,
-        rect.top + ((1 - projected.y) / 2) * rect.height,
-        70
-      );
-      surfaceEffects.applyToolAtPoint(mark.mesh, mark.position, mark.normal, "cloth", 0.82);
-    }
+    await runPresentationWashPass(path, "cloth", 0.9);
   }
   surfaceEffects.clearDemoWashResidue();
   presentationCursor.innerHTML = "<span></span>";
