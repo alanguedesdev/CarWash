@@ -8,6 +8,7 @@ export default class GameAudio {
     this.enabled = true;
     this.lastEffectAt = new Map();
     this.musicEnabled = true;
+    this.waterFlow = null;
   }
 
   start() {
@@ -203,72 +204,93 @@ export default class GameAudio {
     osc.start(); osc.stop(ctx.currentTime + duration + 0.02);
   }
 
-  playWaterSplash() {
+  startWaterFlow() {
     const ctx = this.context;
-    if (!ctx || ctx.state !== "running") return;
+    if (!this.enabled || !ctx || ctx.state !== "running") return;
+    if (this.waterFlow) return;
 
-    const startAt = ctx.currentTime;
-    const duration = 0.62;
+    const startedAt = ctx.currentTime;
+    const bus = ctx.createGain();
+    bus.gain.setValueAtTime(0.0001, startedAt);
+    bus.gain.linearRampToValueAtTime(0.035, startedAt + 0.14);
+    bus.connect(this.master);
 
-    // Fluxo principal: ruído filtrado, entrada macia e variação orgânica de volume.
+    // Fluxo contínuo de água: ruído em loop, filtrado para soar como água
+    // espalhando sobre a lataria, sem reiniciar a cada movimento do ponteiro.
     const flow = ctx.createBufferSource();
     const flowFilter = ctx.createBiquadFilter();
     const flowGain = ctx.createGain();
-    flow.buffer = this.noiseBuffer(duration);
+    flow.buffer = this.noiseBuffer(2.4);
+    flow.loop = true;
     flowFilter.type = "lowpass";
-    flowFilter.frequency.setValueAtTime(980, startAt);
-    flowFilter.frequency.exponentialRampToValueAtTime(460, startAt + duration);
-    flowFilter.Q.value = 0.42;
-    flowGain.gain.setValueAtTime(0.0001, startAt);
-    flowGain.gain.linearRampToValueAtTime(0.034, startAt + 0.085);
-    flowGain.gain.setValueAtTime(0.034, startAt + 0.19);
-    flowGain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
+    flowFilter.frequency.setValueAtTime(1050, startedAt);
+    flowFilter.Q.value = 0.38;
+    flowGain.gain.setValueAtTime(0.024, startedAt);
     flow.connect(flowFilter);
     flowFilter.connect(flowGain);
-    flowGain.connect(this.master);
+    flowGain.connect(bus);
 
-    const flowLfo = ctx.createOscillator();
-    const flowDepth = ctx.createGain();
-    flowLfo.type = "sine";
-    flowLfo.frequency.setValueAtTime(3.1, startAt);
-    flowDepth.gain.setValueAtTime(0.006, startAt);
-    flowLfo.connect(flowDepth);
-    flowDepth.connect(flowGain.gain);
+    // Respingos discretos e contínuos, misturados em volume baixo ao fluxo.
+    const droplets = ctx.createBufferSource();
+    const dropletFilter = ctx.createBiquadFilter();
+    const dropletGain = ctx.createGain();
+    droplets.buffer = this.noiseBuffer(1.7);
+    droplets.loop = true;
+    dropletFilter.type = "bandpass";
+    dropletFilter.frequency.setValueAtTime(1680, startedAt);
+    dropletFilter.Q.value = 0.52;
+    dropletGain.gain.setValueAtTime(0.0045, startedAt);
+    droplets.connect(dropletFilter);
+    dropletFilter.connect(dropletGain);
+    dropletGain.connect(bus);
 
-    // Respingos suaves sobre a lataria: camada curta, sem transiente percussivo.
-    const splash = ctx.createBufferSource();
-    const splashFilter = ctx.createBiquadFilter();
-    const splashGain = ctx.createGain();
-    splash.buffer = this.noiseBuffer(0.34);
-    splashFilter.type = "bandpass";
-    splashFilter.frequency.setValueAtTime(1450, startAt + 0.025);
-    splashFilter.frequency.exponentialRampToValueAtTime(920, startAt + 0.34);
-    splashFilter.Q.value = 0.62;
-    splashGain.gain.setValueAtTime(0.0001, startAt);
-    splashGain.gain.linearRampToValueAtTime(0.012, startAt + 0.075);
-    splashGain.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.34);
-    splash.connect(splashFilter);
-    splashFilter.connect(splashGain);
-    splashGain.connect(this.master);
+    // Pequena oscilação orgânica evita um ruído estático/artificial.
+    const lfo = ctx.createOscillator();
+    const lfoDepth = ctx.createGain();
+    lfo.type = "sine";
+    lfo.frequency.setValueAtTime(2.7, startedAt);
+    lfoDepth.gain.setValueAtTime(0.004, startedAt);
+    lfo.connect(lfoDepth);
+    lfoDepth.connect(flowGain.gain);
 
-    flow.start(startAt);
-    flow.stop(startAt + duration + 0.02);
-    flowLfo.start(startAt);
-    flowLfo.stop(startAt + duration);
-    splash.start(startAt + 0.015);
-    splash.stop(startAt + 0.36);
+    const activeFlow = { bus, sources: [flow, droplets], oscillators: [lfo] };
+    this.waterFlow = activeFlow;
+    for (const source of activeFlow.sources) source.start(startedAt);
+    for (const oscillator of activeFlow.oscillators) oscillator.start(startedAt);
+  }
+
+  stopWaterFlow() {
+    const activeFlow = this.waterFlow;
+    const ctx = this.context;
+    if (!activeFlow || !ctx) return;
+
+    this.waterFlow = null;
+    const stopAt = ctx.currentTime + 0.24;
+    const currentGain = Math.max(activeFlow.bus.gain.value, 0.0001);
+    activeFlow.bus.gain.cancelScheduledValues(ctx.currentTime);
+    activeFlow.bus.gain.setValueAtTime(currentGain, ctx.currentTime);
+    activeFlow.bus.gain.linearRampToValueAtTime(0.0001, stopAt);
+
+    for (const source of activeFlow.sources) {
+      try { source.stop(stopAt + 0.01); } catch { /* fonte já encerrada */ }
+    }
+    for (const oscillator of activeFlow.oscillators) {
+      try { oscillator.stop(stopAt + 0.01); } catch { /* oscilador já encerrado */ }
+    }
   }
 
   playTool(tool) {
     if (!this.enabled || !this.context || this.context.state !== "running") return;
+    if (tool === "water") {
+      this.startWaterFlow();
+      return;
+    }
     const now = performance.now();
-    const cooldown = tool === "water" || tool === "pressure" ? 180 : 210;
+    const cooldown = tool === "pressure" ? 180 : 210;
     if (now - (this.lastEffectAt.get(tool) || 0) < cooldown) return;
     this.lastEffectAt.set(tool, now);
 
-    if (tool === "water") {
-      this.playWaterSplash();
-    } else if (tool === "pressure") {
+    if (tool === "pressure") {
       // Motor elétrico grave + jato fino e intenso.
       this.playMotor(0.38, 0.035);
       this.playNoise({ duration: 0.4, frequency: 2450, endFrequency: 1450, q: 0.55, volume: 0.095, type: "bandpass" });
@@ -317,6 +339,7 @@ export default class GameAudio {
   }
 
   dispose() {
+    this.stopWaterFlow();
     window.clearTimeout(this.musicTimer);
     this.musicTimer = null;
     this.musicBus = null;

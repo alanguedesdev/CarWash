@@ -30,11 +30,15 @@ test("trilha animada em loop e feedback de compra estão presentes", () => {
   assert.ok(main.includes('gameAudio.playUi("reward")'));
 });
 
-test("balde produz splash e fluxo de água suave, sem ataque percussivo", () => {
-  assert.match(audio, /playWaterSplash\(\)/);
-  assert.match(audio, /playWaterSplash\(\)\s*\{[\s\S]*?flowFilter\.type = "lowpass"/);
-  assert.match(audio, /flowLfo\.frequency\.setValueAtTime\(3\.1/);
-  assert.match(audio, /linearRampToValueAtTime\(0\.034, startAt \+ 0\.085\)/);
-  assert.match(audio, /splashFilter\.type = "bandpass"/);
-  assert.doesNotMatch(audio, /if \(tool === "water"\) \{[\s\S]*?playNoise\(\{ duration: 0\.42/);
+test("balde mantém um fluxo contínuo enquanto está em uso e encerra com fade", () => {
+  assert.match(audio, /startWaterFlow\(\)/);
+  assert.match(audio, /stopWaterFlow\(\)/);
+  assert.match(audio, /flow\.loop = true/);
+  assert.match(audio, /droplets\.loop = true/);
+  assert.match(audio, /linearRampToValueAtTime\(0\.035, startedAt \+ 0\.14\)/);
+  assert.match(audio, /linearRampToValueAtTime\(0\.0001, stopAt\)/);
+  assert.match(audio, /if \(tool === "water"\) \{\s*this\.startWaterFlow\(\);\s*return;/);
+  assert.match(main, /selectedTool === "water"\) gameAudio\.startWaterFlow\(\)/);
+  assert.match(main, /function stopDragging\(\)[\s\S]*?gameAudio\.stopWaterFlow\(\)/);
+  assert.match(main, /if \(selectedTool === "water"\) gameAudio\.startWaterFlow\(\);\s*else gameAudio\.playTool\(selectedTool\);/);
 });
