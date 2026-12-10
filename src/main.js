@@ -1261,6 +1261,7 @@ animate();
 // Limpeza de recursos ao sair da página
 window.addEventListener("pagehide", () => {
   disposed = true;
+  gameAudio.dispose();
 
   cancelAnimationFrame(animationFrame);
   resizeObserver.disconnect();
