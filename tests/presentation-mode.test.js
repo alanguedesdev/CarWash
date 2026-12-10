@@ -105,3 +105,11 @@ test("coleta credita recompensa uma única vez e mostra os dois caminhos seguint
   assert.match(main, /id="return-to-menu"/);
   assert.match(main, /id="next-wash"/);
 });
+
+
+test("cartão de conclusão é compacto e não exibe ícone decorativo", () => {
+  assert.doesNotMatch(main, /completion-icon|sparkle\.svg/);
+  assert.match(styles, /width: min\(290px, calc\(100vw - 28px\)\)/);
+  assert.match(styles, /padding: 16px 16px 14px/);
+  assert.doesNotMatch(styles, /\.completion-icon/);
+});
