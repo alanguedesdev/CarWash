@@ -614,10 +614,12 @@ async function acceptCustomerService(){
   missionCompleted=false;
   rewardClaimed=false;
   completionPanel.hidden=true;
+  completionReceived.hidden=true;
   completionActions.hidden=true;
+  claimRewardButton.hidden=false;
   claimRewardButton.disabled=false;
-  claimRewardButton.textContent="Receber recompensa";
-  completionNote.textContent="Lavagem completa finalizada.";
+  claimRewardButton.textContent="Coletar recompensa";
+  completionCopy.textContent="A lavagem foi finalizada. Sua recompensa está pronta para ser coletada.";
   setTool(null);
   const attached=surfaceEffects.attachModel(carModel);
   if(!attached) {
