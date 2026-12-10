@@ -139,7 +139,9 @@ test("apresentação gira o veículo 360 graus lentamente antes de centralizá-l
   assert.doesNotMatch(main, /carPivot\.rotation\.y = -0\.22/);
 });
 
-\ntest("lavagem demonstrativa percorre a região em faixas contínuas e usa passadas ampliadas", () => {
+\n
+
+test("lavagem demonstrativa percorre a região em faixas contínuas e usa passadas ampliadas", () => {
   assert.match(main, /function buildPresentationWashPath\(marks\)/);
   assert.match(main, /item\.y - row\.anchorY > 38/);
   assert.match(main, /row\.items\.reverse\(\)/);
