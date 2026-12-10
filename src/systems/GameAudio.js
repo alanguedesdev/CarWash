@@ -20,6 +20,9 @@ export default class GameAudio {
       this.master = this.context.createGain();
       this.master.gain.value = 0.72;
       this.master.connect(this.context.destination);
+      this.context.addEventListener("statechange", () => {
+        if (this.context?.state === "running") this.startMusic();
+      });
     }
 
     if (this.context.state === "suspended") {
