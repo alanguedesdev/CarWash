@@ -3489,3 +3489,97 @@ body {
   from { box-shadow: 0 0 0 3px rgba(29,61,71,.88), 0 0 14px 4px rgba(255,190,35,.42); }
   to { box-shadow: 0 0 0 7px rgba(255,255,255,.72), 0 0 30px 12px rgba(255,190,35,.85); }
 }
+
+
+/* Ajuste de aceite: overlays se dimensionam pelo viewport, sem scroll interno. */
+.mission-complete { padding: clamp(8px, 2vh, 18px); overflow: hidden; }
+.completion-card {
+  width: min(440px, 100%);
+  max-height: calc(100dvh - 16px);
+  padding: clamp(12px, 2.5vh, 22px) clamp(14px, 3vw, 24px);
+  overflow: visible;
+}
+.completion-sparkle { line-height: 1; }
+.completion-eyebrow { margin: 6px 0 3px; }
+.completion-copy { margin: 7px auto 9px; line-height: 1.35; }
+.completion-rating { margin: 5px 0 9px; }
+.completion-reward { padding: 8px 0; }
+#claim-reward { margin-top: 10px; padding: 10px 14px; }
+.completion-note { margin: 7px 0 0; }
+.completion-actions { margin-top: 8px; }
+.menu-info-panel, .shop-overlay { padding: clamp(6px, 1.5vh, 16px); overflow: hidden; }
+.menu-info-card {
+  width: min(680px, 100%);
+  max-height: calc(100dvh - 12px);
+  padding: clamp(10px, 2vh, 22px);
+  overflow: visible;
+}
+#menu-info-content { overflow: visible; padding: 0; }
+.menu-info-card h2 { margin: 4px 42px 8px 0; }
+.instruction-list { gap: 5px; }
+.instruction-list li { gap: 2px; padding: 7px 9px 7px 38px; }
+.instruction-list li:before { left: 8px; top: 8px; width: 22px; height: 22px; }
+.menu-info-primary { min-height: 38px; margin-top: 8px; }
+.shop-panel {
+  width: min(760px, 100%);
+  max-height: calc(100dvh - 12px);
+  overflow: visible;
+  padding: clamp(10px, 2vh, 20px);
+}
+.shop-summary { margin: 8px 0 5px; padding: 7px 10px; }
+.shop-rule { margin: 5px 0 8px; }
+.shop-items { gap: 5px; }
+.shop-item { gap: 7px; padding: 7px; }
+.game-hud.scene-wash .mission-card {
+  overflow: visible;
+  max-height: none;
+}
+@media (max-height: 620px) {
+  .completion-card { padding: 8px 14px; }
+  .completion-sparkle img { width: 26px; height: 26px; }
+  .completion-eyebrow { font-size: 8px; }
+  .completion-card h2 { font-size: clamp(19px, 4vh, 26px); }
+  .completion-copy { font-size: 11px; margin: 4px auto 6px; }
+  .completion-rating { margin: 3px 0 5px; }
+  .completion-reward { padding: 5px 0; }
+  #claim-reward { margin-top: 6px; min-height: 34px; padding: 6px 10px; }
+  .completion-actions { gap: 5px; margin-top: 5px; }
+  .completion-actions button { min-height: 34px; padding: 6px; }
+  .menu-info-card { padding: 8px 12px; }
+  .menu-info-card h2 { font-size: 20px; margin: 2px 38px 5px 0; }
+  .menu-info-card p, .menu-info-card li { font-size: 10px; line-height: 1.25; }
+  .instruction-list { gap: 3px; }
+  .instruction-list li { padding: 5px 7px 5px 32px; }
+  .instruction-list li:before { top: 5px; left: 6px; width: 19px; height: 19px; }
+  .menu-info-primary { min-height: 32px; margin-top: 5px; }
+  .shop-panel { padding: 8px 12px; }
+  .shop-header h2 { font-size: 19px; }
+  .shop-summary { margin: 5px 0 3px; padding: 5px 7px; font-size: 10px; }
+  .shop-rule { margin: 3px 0 5px; font-size: 9px; line-height: 1.2; }
+  .shop-items { gap: 3px; }
+  .shop-item { padding: 4px 6px; grid-template-columns: 30px minmax(0,1fr) auto; }
+  .shop-item-icon { width: 28px; height: 28px; }
+  .shop-item-title strong, .shop-item p { font-size: 9px; }
+  .shop-item button { padding: 5px 7px; font-size: 9px; }
+}
+#presentation-cursor { transition: left 70ms linear, top 70ms linear, transform 180ms ease; }
+
+#presentation-cursor img { display:block; width:30px; height:30px; object-fit:contain; filter:drop-shadow(0 2px 3px rgba(0,0,0,.55)); }
+@media (max-width: 560px) { #presentation-cursor img { width:26px; height:26px; } }
+
+
+/* Em viewports compactos, só rola quando o conteúdo realmente não couber.
+   Em telas maiores o painel cresce naturalmente e não exibe scroll interno. */
+.shop-panel {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  max-height: calc(100dvh - 12px);
+}
+@media (max-height: 620px) {
+  .shop-panel {
+    max-height: calc(100dvh - 12px);
+    overflow-y: auto;
+  }
+}
