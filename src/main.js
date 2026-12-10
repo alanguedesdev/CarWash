@@ -362,18 +362,22 @@ hud.innerHTML = `
 
   <div id="mission-complete" class="mission-complete" role="dialog" aria-modal="true" aria-labelledby="mission-complete-title" hidden>
     <div class="completion-card">
-      <div class="completion-sparkle" aria-hidden="true"><img src="./images/icons/sparkle.svg" alt=""></div>
-      <p class="completion-eyebrow">LAVA-JATO · MISSÃO 01</p>
-      <h2 id="mission-complete-title">Carro impecável!</h2>
-      <p class="completion-copy" id="completion-copy">Seu cliente vai receber o veículo limpo, sem espuma e brilhando.</p>
-      <div class="completion-rating" aria-label="Avaliação de cinco estrelas">${Array.from({ length: 5 }, () => '<img src="./images/icons/star.svg" alt="" aria-hidden="true">').join("")}</div>
-      <div class="completion-reward"><span>Recompensa da missão</span><strong>R$ 80,00</strong></div>
-      <button id="claim-reward" type="button">Receber recompensa</button>
-      <p id="completion-note" class="completion-note">Lavagem completa finalizada.</p>
-      <div class="completion-actions" id="completion-actions" hidden>
-        <button id="return-to-menu" class="completion-secondary" type="button">Voltar para o início</button>
-        <button id="next-wash" type="button">Próxima lavagem <span aria-hidden="true">→</span></button>
-      </div>
+      <div class="completion-icon" aria-hidden="true"><img src="./images/icons/sparkle.svg" alt=""></div>
+      <p class="completion-eyebrow">LAVA-JATO · SERVIÇO CONCLUÍDO</p>
+      <h2 id="mission-complete-title">Missão completa!</h2>
+      <p class="completion-copy" id="completion-copy">A lavagem foi finalizada. Sua recompensa está pronta para ser coletada.</p>
+      <button id="claim-reward" type="button">Coletar recompensa</button>
+      <section class="completion-received" id="completion-received" hidden aria-live="polite">
+        <p class="completion-congrats">Parabéns! Você recebeu:</p>
+        <div class="completion-reward-list">
+          <div class="completion-reward-item"><span class="completion-reward-symbol">R$</span><div><small>DINHEIRO</small><strong id="completion-money">R$ 80,00</strong></div></div>
+          <div class="completion-reward-item"><span class="completion-reward-symbol">XP</span><div><small>EXPERIÊNCIA</small><strong id="completion-xp">+80 XP</strong></div></div>
+        </div>
+        <div class="completion-actions" id="completion-actions">
+          <button id="return-to-menu" class="completion-secondary" type="button">Tela inicial</button>
+          <button id="next-wash" type="button">Próxima lavagem <span aria-hidden="true">→</span></button>
+        </div>
+      </section>
     </div>
   </div>
   <div id="tool-cursor" aria-hidden="true"></div>
@@ -474,7 +478,8 @@ const toolCursor = hud.querySelector("#tool-cursor");
 const loadError = hud.querySelector("#load-error");
 const completionPanel = hud.querySelector("#mission-complete");
 const claimRewardButton = hud.querySelector("#claim-reward");
-const completionNote = hud.querySelector("#completion-note");
+const completionReceived = hud.querySelector("#completion-received");
+const completionMoney = hud.querySelector("#completion-money");
 const completionCopy = hud.querySelector("#completion-copy");
 const completionActions = hud.querySelector("#completion-actions");
 const returnToMenuButton = hud.querySelector("#return-to-menu");
@@ -947,13 +952,15 @@ toolButtons.forEach((button) => {
 
 claimRewardButton.addEventListener("click", () => {
   if (rewardClaimed || !missionCompleted) return;
+  const rewardAmount = 80 * career.getUpgradeBonuses().rewardMultiplier;
   const credited = career.completeJob(80, 5);
   if (!credited) return;
   rewardClaimed = true;
-  claimRewardButton.disabled = true;
-  claimRewardButton.textContent = "Recompensa recebida ✓";
-  completionNote.textContent = "R$ 80,00 registrados como recompensa desta missão.";
-  completionActions.hidden = false;
+  claimRewardButton.hidden = true;
+  completionCopy.textContent = "Seu trabalho foi concluído com sucesso. A recompensa já foi adicionada à sua carreira.";
+  completionMoney.textContent = career.currency.format(rewardAmount);
+  completionReceived.hidden = false;
+  updateMenuProgress();
 });
 
 async function returnToMainMenu(label = "Voltando ao lava-jato...") {
