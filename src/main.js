@@ -4,11 +4,13 @@ import SurfaceEffects from "./systems/SurfaceEffects.js";
 import CareerSystem from "./systems/CareerSystem.js";
 import SceneManager from "./systems/SceneManager.js";
 import PresentationDirector from "./systems/PresentationDirector.js";
+import GameAudio from "./systems/GameAudio.js";
 import { CUSTOMERS } from "./data/customers.js";
 import { getCustomerAvatar, setCustomerAvatarImages } from "./data/customerPresentation.js";
 import { prepareDemoCareer } from "./config/DemoPresentationPreset.js";
 import "./../style.css";
 
+const gameAudio = new GameAudio();
 const root = document.querySelector("#game");
 const presentationRequested = new URLSearchParams(window.location.search).get("presentation") === "1";
 
@@ -604,7 +606,7 @@ let currentCustomerAvatar = null;
 function updateCustomer(){customerNameLabel.textContent=currentCustomer.name;customerSubtitleLabel.textContent=currentCustomer.age+" anos · "+currentCustomer.occupation;customerRequestLabel.textContent="“"+currentCustomer.request+"”";dialogueTitle.textContent=currentCustomer.name+" chegou!";currentCustomerAvatar=getCustomerAvatar(currentCustomer);const avatarUrl=import.meta.env.BASE_URL+"characters/"+currentCustomerAvatar;setCustomerAvatarImages({mission:missionCustomerAvatar,dialogue:dialoguePortrait},avatarUrl,"Retrato de "+currentCustomer.name);}
 function showDialogue(){dialogueText.textContent=currentCustomer.lines[dialogueLine];const last=dialogueLine===currentCustomer.lines.length-1;dialogueNextButton.hidden=last;acceptServiceButton.hidden=!last;declineServiceButton.hidden=!last;}
 function advanceDialogue(){if(dialogueLine<currentCustomer.lines.length-1){dialogueLine++;showDialogue();}}
-async function openCustomerDialogue(){if(activeScene!=="menu")return;playGameButton.disabled=true;currentCustomer=nextCustomer();await transitionTo("dialogue","Um cliente está chegando...");mainMenu.hidden=true;customerDialogue.hidden=false;dialogueLine=0;updateCustomer();showDialogue();playGameButton.disabled=false;}
+async function openCustomerDialogue(){if(activeScene!=="menu")return;gameAudio.start();playGameButton.disabled=true;currentCustomer=nextCustomer();await transitionTo("dialogue","Um cliente está chegando...");mainMenu.hidden=true;customerDialogue.hidden=false;dialogueLine=0;updateCustomer();showDialogue();playGameButton.disabled=false;}
 async function acceptCustomerService(){
   if(activeScene!=="dialogue")return;
   acceptServiceButton.disabled=true;declineServiceButton.disabled=true;
@@ -664,6 +666,7 @@ function updateMission(progress) {
 async function finishMission() {
   if (missionCompleted || activeScene !== "wash") return;
   missionCompleted = true;
+  gameAudio.playUi("complete");
   setTool(null);
   updateMission(surfaceEffects.getProgress());
   setMessage("Lavagem completa! Preparando a entrega.");
@@ -744,6 +747,7 @@ function useTool(event) {
   if (activeScene !== "wash" || !selectedTool || !surfaceEffects || missionCompleted) return;
   const hit = getCarHit(event);
   if (!hit) return;
+  gameAudio.playTool(selectedTool);
 
   if (selectedTool === "water") {
     surfaceEffects.applyTool(hit, "water");
@@ -957,6 +961,7 @@ claimRewardButton.addEventListener("click", () => {
   const credited = career.completeJob(80, 5);
   if (!credited) return;
   rewardClaimed = true;
+  gameAudio.playUi("reward");
   claimRewardButton.hidden = true;
   completionCopy.textContent = "Seu trabalho foi concluído com sucesso. A recompensa já foi adicionada à sua carreira.";
   completionMoney.textContent = career.currency.format(rewardAmount);
@@ -1048,6 +1053,7 @@ async function runPresentationWashPass(path, tool, brushRadius) {
     const x = rect.left + ((projected.x + 1) / 2) * rect.width;
     const y = rect.top + ((1 - projected.y) / 2) * rect.height;
     await presentationDirector.point(x, y, 22);
+    gameAudio.playTool(tool);
     surfaceEffects.applyToolAtPoint(mesh, point, normal, tool, brushRadius);
     updateMission(surfaceEffects.getProgress());
   };
@@ -1154,6 +1160,7 @@ async function rotateCarForPresentation(duration = 8000) {
 
 async function runPresentationDemo() {
   if (presentationDirector.running) return;
+  gameAudio.start();
   presentationDirector.running = true;
   presentationDirector.cancelled = false;
   presentationStartButton.disabled = true;

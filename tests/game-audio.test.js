@@ -1,0 +1,27 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const main = readFileSync(new URL("../src/main.js", import.meta.url), "utf8");
+const audio = readFileSync(new URL("../src/systems/GameAudio.js", import.meta.url), "utf8");
+
+test("áudio é inicializado após interação do usuário nos fluxos normal e de apresentação", () => {
+  assert.match(main, /gameAudio\.start\(\)/);
+  assert.match(main, /openCustomerDialogue\(\).*gameAudio\.start\(\)/);
+  assert.match(main, /async function runPresentationDemo\(\)[\s\S]*?gameAudio\.start\(\)/);
+});
+
+test("cada ferramenta de lavagem possui efeito contextual com controle de repetição", () => {
+  for (const tool of ["water", "pressure", "soap", "sponge", "brush", "cloth"]) {
+    assert.ok(audio.includes('tool === "' + tool + '"'), "efeito ausente: " + tool);
+  }
+  assert.match(audio, /lastEffectAt/);
+  assert.match(main, /gameAudio\.playTool\(selectedTool\)/);
+  assert.match(main, /gameAudio\.playTool\(tool\)/);
+});
+
+test("ambiência é discreta e há feedback sonoro de conclusão e recompensa", () => {
+  assert.match(audio, /bus\.gain\.value = 0\.045/);
+  assert.match(main, /gameAudio\.playUi\("complete"\)/);
+  assert.match(main, /gameAudio\.playUi\("reward"\)/);
+});
