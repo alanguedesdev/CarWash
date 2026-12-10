@@ -20,21 +20,24 @@ export default class GameAudio {
       this.master = this.context.createGain();
       this.master.gain.value = 0.72;
       this.master.connect(this.context.destination);
-      this.startMusic();
     }
 
     if (this.context.state === "suspended") {
       this.context.resume().then(() => this.startMusic()).catch(() => {});
+    } else {
+      this.startMusic();
     }
   }
 
   startMusic() {
-    if (!this.context || !this.musicEnabled || this.musicBus) return;
+    if (!this.context || !this.musicEnabled) return;
 
-    const ctx = this.context;
-    this.musicBus = ctx.createGain();
-    this.musicBus.gain.value = 0.13;
-    this.musicBus.connect(this.master);
+    if (!this.musicBus) {
+      this.musicBus = this.context.createGain();
+      this.musicBus.gain.value = 0.13;
+      this.musicBus.connect(this.master);
+    }
+    if (this.context.state !== "running" || this.musicTimer !== null) return;
 
     // Trilha original em estilo arcade/gerenciamento: alegre, leve e cíclica.
     // A sequência é sintetizada localmente, sem depender de arquivos externos.
