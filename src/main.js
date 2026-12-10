@@ -411,7 +411,7 @@ const presentationStartButton = hud.querySelector("#presentation-start");
 const presentationDirector = new PresentationDirector({
   root: hud,
   cursor: presentationCursor,
-  speed: Number(new URLSearchParams(window.location.search).get("presentationSpeed")) || 1.6,
+  speed: Number(new URLSearchParams(window.location.search).get("presentationSpeed")) || 1.8,
 });
 if (presentationRequested) {
   career.stats.balance = 3000;
