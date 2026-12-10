@@ -82,5 +82,5 @@ test("modo apresentação usa ritmo mais lento e pausas maiores entre os pontos 
   assert.match(main, /get\("presentationSpeed"\)\) \|\| 1\.6/);
   assert.match(main, /presentationDirector\.point\(x, y, 70\)/);
   assert.match(director, /await this\.wait\(520\)/);
-  assert.match(css, /#presentation-cursor\.is-moving/);
+  assert.match(styles, /#presentation-cursor\.is-moving/);
 });
