@@ -84,3 +84,24 @@ test("modo apresentação usa ritmo mais lento e pausas maiores entre os pontos 
   assert.match(director, /await this\.wait\(520\)/);
   assert.match(styles, /#presentation-cursor\.is-moving/);
 });
+
+
+test("conclusão da missão apresenta coleta explícita e painel compacto de dinheiro e XP", () => {
+  assert.match(main, /Missão completa!/);
+  assert.match(main, /Coletar recompensa/);
+  assert.match(main, /id="completion-money"/);
+  assert.match(main, /id="completion-xp">\+80 XP/);
+  assert.match(main, /completionReceived\.hidden = false/);
+  assert.match(main, /claimRewardButton\.hidden = true/);
+  assert.match(styles, /width: min\(360px, 100%\)/);
+  assert.match(styles, /\.completion-icon img \{ display: block; width: 23px; height: 23px; \}/);
+});
+
+test("coleta credita recompensa uma única vez e mostra os dois caminhos seguintes", () => {
+  const handler = main.slice(main.indexOf('claimRewardButton.addEventListener'), main.indexOf('async function returnToMainMenu'));
+  assert.match(handler, /if \(rewardClaimed \|\| !missionCompleted\) return/);
+  assert.match(handler, /career\.completeJob\(80, 5\)/);
+  assert.match(handler, /rewardClaimed = true/);
+  assert.match(main, /id="return-to-menu"/);
+  assert.match(main, /id="next-wash"/);
+});
