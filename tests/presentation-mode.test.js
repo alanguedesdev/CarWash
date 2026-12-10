@@ -74,8 +74,8 @@ test("loja mantém acesso a todas as melhorias quando o conteúdo excede a altur
 test("cursor de ferramenta fica restrito à lavagem e cursor da apresentação volta ao neutro", () => {
   assert.match(main, /nextScene!=="wash"\)\{toolCursor\.style\.display="none"/);
   assert.match(main, /selectedTool && activeScene === "wash"/);
-  assert.match(main, /presentationCursor\.innerHTML = "<span><\\/span>"/);
-  assert.match(director, /this\.cursor\.innerHTML = "<span><\\/span>"/);
+  assert.ok(main.includes('presentationCursor.innerHTML = "<span></span>"'));
+  assert.ok(director.includes('this.cursor.innerHTML = "<span></span>"'));
 });
 
 test("modo apresentação usa ritmo mais lento e pausas maiores entre os pontos da lavagem", () => {
