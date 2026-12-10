@@ -29,3 +29,12 @@ test("trilha animada em loop e feedback de compra estão presentes", () => {
   assert.ok(main.includes('gameAudio.playUi("complete")'));
   assert.ok(main.includes('gameAudio.playUi("reward")'));
 });
+
+test("balde produz splash e fluxo de água suave, sem ataque percussivo", () => {
+  assert.match(audio, /playWaterSplash\(\)/);
+  assert.match(audio, /playWaterSplash\(\)\s*\{[\s\S]*?flowFilter\.type = "lowpass"/);
+  assert.match(audio, /flowLfo\.frequency\.setValueAtTime\(3\.1/);
+  assert.match(audio, /linearRampToValueAtTime\(0\.034, startAt \+ 0\.085\)/);
+  assert.match(audio, /splashFilter\.type = "bandpass"/);
+  assert.doesNotMatch(audio, /if \(tool === "water"\) \{[\s\S]*?playNoise\(\{ duration: 0\.42/);
+});
