@@ -3566,3 +3566,20 @@ body {
 
 #presentation-cursor img { display:block; width:30px; height:30px; object-fit:contain; filter:drop-shadow(0 2px 3px rgba(0,0,0,.55)); }
 @media (max-width: 560px) { #presentation-cursor img { width:26px; height:26px; } }
+
+
+/* Em viewports compactos, só rola quando o conteúdo realmente não couber.
+   Em telas maiores o painel cresce naturalmente e não exibe scroll interno. */
+.shop-panel {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  max-height: calc(100dvh - 12px);
+}
+@media (max-height: 620px) {
+  .shop-panel {
+    max-height: calc(100dvh - 12px);
+    overflow-y: auto;
+  }
+}
