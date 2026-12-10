@@ -62,3 +62,10 @@ test("passadas manuais interpolam com espaçamento menor e pincéis contínuos",
   assert.match(effects, /WATER_RADIUS = 0\.52/);
   assert.match(effects, /baseRadius \* 0\.12/);
 });
+
+
+test("loja mantém acesso a todas as melhorias quando o conteúdo excede a altura disponível", () => {
+  assert.match(styles, /\.shop-panel\s*\{[^}]*overflow-y:\s*auto/s);
+  assert.match(styles, /\.shop-panel\s*\{[^}]*max-height:\s*calc\(100dvh - 12px\)/s);
+  assert.match(styles, /overscroll-behavior:\s*contain/);
+});
