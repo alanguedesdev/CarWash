@@ -42,3 +42,11 @@ test("balde mantém um fluxo contínuo enquanto está em uso e encerra com fade"
   assert.match(main, /function stopDragging\(\)[\s\S]*?gameAudio\.stopWaterFlow\(\)/);
   assert.match(main, /if \(selectedTool === "water"\) gameAudio\.startWaterFlow\(\);\s*else gameAudio\.playTool\(selectedTool\);/);
 });
+
+test("efeitos sonoros das ferramentas de lavagem ficam desativados", () => {
+  assert.match(audio, /this\.washEffectsEnabled = false/);
+  assert.match(audio, /startWaterFlow\(\)[\s\S]*?if \(!this\.washEffectsEnabled/);
+  assert.match(audio, /playTool\(tool\)[\s\S]*?if \(!this\.washEffectsEnabled/);
+  assert.match(audio, /kind === "purchase"/);
+  assert.match(audio, /scheduleMusicLoop/);
+});
