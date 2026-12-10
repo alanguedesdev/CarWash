@@ -41,6 +41,7 @@ export default class GameAudio {
 
     // Trilha original em estilo arcade/gerenciamento: alegre, leve e cíclica.
     // A sequência é sintetizada localmente, sem depender de arquivos externos.
+    const ctx = this.context;
     this.nextMusicStart = ctx.currentTime + 0.12;
     this.scheduleMusicLoop();
   }
@@ -87,7 +88,10 @@ export default class GameAudio {
     this.nextMusicStart = startAt + loopDuration;
     window.clearTimeout(this.musicTimer);
     this.musicTimer = window.setTimeout(
-      () => this.scheduleMusicLoop(),
+      () => {
+        this.musicTimer = null;
+        this.scheduleMusicLoop();
+      },
       Math.max(100, (loopDuration - 0.8) * 1000)
     );
   }
