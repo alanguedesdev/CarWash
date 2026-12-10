@@ -21,10 +21,10 @@ test("cada ferramenta de lavagem possui efeito contextual com controle de repeti
 });
 
 test("trilha animada em loop e feedback de compra estão presentes", () => {
-  assert.match(audio, /musicBus\\.gain\\.value = 0\\.13/);
-  assert.match(audio, /scheduleMusicLoop/);
-  assert.match(audio, /kind === "purchase"/);
-  assert.match(main, /gameAudio\\.playUi\\("purchase"\\)/);
-  assert.match(main, /gameAudio\\.playUi\\("complete"\\)/);
-  assert.match(main, /gameAudio\\.playUi\\("reward"\\)/);
+  assert.ok(audio.includes("this.musicBus.gain.value = 0.13"));
+  assert.ok(audio.includes("scheduleMusicLoop"));
+  assert.ok(audio.includes('kind === "purchase"'));
+  assert.ok(main.includes('gameAudio.playUi("purchase")'));
+  assert.ok(main.includes('gameAudio.playUi("complete")'));
+  assert.ok(main.includes('gameAudio.playUi("reward")'));
 });
