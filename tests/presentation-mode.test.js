@@ -130,3 +130,11 @@ test("roteiro demonstrativo segue para a próxima lavagem após a primeira recom
   const secondWash = main.indexOf('await presentWash()', nextWash);
   assert.ok(firstClaim >= 0 && nextWash > firstClaim && secondWash > nextWash);
 });
+
+test("apresentação gira o veículo 360 graus lentamente antes de centralizá-lo", () => {
+  assert.match(main, /async function rotateCarForPresentation\(duration = 8000\)/);
+  assert.match(main, /startRotation \+ Math\.PI \* 2 \* progress/);
+  assert.match(main, /await rotateCarForPresentation\(\)/);
+  assert.match(main, /presentationDirector\.click\("#reset-car", 550\)/);
+  assert.doesNotMatch(main, /carPivot\.rotation\.y = -0\.22/);
+});
