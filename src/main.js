@@ -1069,6 +1069,33 @@ async function presentWash() {
   else throw new Error("A lavagem demonstrativa não atingiu 100% de limpeza.");
 }
 
+async function rotateCarForPresentation(duration = 8000) {
+  const startRotation = carPivot.rotation.y;
+  const startTime = performance.now();
+
+  await new Promise((resolve) => {
+    const rotateFrame = (now) => {
+      if (presentationDirector.cancelled) {
+        resolve();
+        return;
+      }
+
+      const progress = Math.min(1, (now - startTime) / duration);
+      carPivot.rotation.y = startRotation + Math.PI * 2 * progress;
+      platform.rotation.y = carPivot.rotation.y;
+
+      if (progress < 1) requestAnimationFrame(rotateFrame);
+      else resolve();
+    };
+
+    requestAnimationFrame(rotateFrame);
+  });
+
+  if (!presentationDirector.cancelled) {
+    await presentationDirector.click("#reset-car", 550);
+  }
+}
+
 async function runPresentationDemo() {
   if (presentationDirector.running) return;
   presentationDirector.running = true;
@@ -1100,10 +1127,9 @@ async function runPresentationDemo() {
     }
 
     await presentDialogue({ decline: true });
-    carPivot.rotation.y = -0.22;
-    platform.rotation.y = carPivot.rotation.y;
-    await presentationDirector.wait(650);
-    await presentationDirector.click("#reset-car", 550);
+    carPivot.rotation.y = 0;
+    platform.rotation.y = 0;
+    await rotateCarForPresentation();
     await presentWash();
     await presentationDirector.click("#claim-reward", 1500);
     await presentationDirector.wait(1400);
