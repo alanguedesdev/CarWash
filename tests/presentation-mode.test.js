@@ -29,8 +29,10 @@ test("roteiro mostra recusa, dois atendimentos, duas lavagens e recompensas", ()
 });
 
 test("lavagem demonstrativa respeita a sequência real de ferramentas", () => {
-  assert.match(main, /\["water", "soap", "sponge", "water", "water"\]/);
-  assert.match(main, /surfaceEffects\.applyToolAtPoint\(mark\.mesh, mark\.position, mark\.normal/);
+  assert.match(main, /\{ tool: "water", radius: 0\.72 \}/);
+  assert.match(main, /\{ tool: "soap", radius: 0\.9 \}/);
+  assert.match(main, /\{ tool: "sponge", radius: 0\.9 \}/);
+  assert.match(main, /surfaceEffects\.applyToolAtPoint\(mesh, point, normal, tool, brushRadius\)/);
   assert.match(main, /getProgress\(\)\.remaining === 0/);
   assert.match(main, /finishMission\(\)/);
 });
@@ -80,7 +82,7 @@ test("cursor de ferramenta fica restrito à lavagem e cursor da apresentação v
 
 test("modo apresentação usa ritmo mais lento e pausas maiores entre os pontos da lavagem", () => {
   assert.ok(main.includes('get("presentationSpeed")) || 1.8'));
-  assert.match(main, /presentationDirector\.point\(x, y, 70\)/);
+  assert.match(main, /presentationDirector\.point\(x, y, 22\)/);
   assert.match(director, /await this\.wait\(520\)/);
   assert.match(styles, /#presentation-cursor\.is-moving/);
 });
@@ -137,4 +139,18 @@ test("apresentação gira o veículo 360 graus lentamente antes de centralizá-l
   assert.match(main, /await rotateCarForPresentation\(\)/);
   assert.match(main, /presentationDirector\.click\("#reset-car", 550\)/);
   assert.doesNotMatch(main, /carPivot\.rotation\.y = -0\.22/);
+});
+
+
+
+
+test("lavagem demonstrativa percorre a região em faixas contínuas e usa passadas ampliadas", () => {
+  assert.match(main, /function buildPresentationWashPath\(marks\)/);
+  assert.match(main, /item\.y - row\.anchorY > 38/);
+  assert.match(main, /row\.items\.reverse\(\)/);
+  assert.match(main, /async function runPresentationWashPass\(path, tool, brushRadius\)/);
+  assert.match(main, /previous\.position\.clone\(\)\.lerp\(current\.position, t\)/);
+  assert.match(main, /\{ tool: "water", radius: 0\.72 \}/);
+  assert.match(main, /\{ tool: "soap", radius: 0\.9 \}/);
+  assert.match(main, /await runPresentationWashPass\(path, pass\.tool, pass\.radius\)/);
 });
