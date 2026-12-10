@@ -93,8 +93,8 @@ test("conclusão da missão apresenta coleta explícita e painel compacto de din
   assert.match(main, /id="completion-xp">\+80 XP/);
   assert.match(main, /completionReceived\.hidden = false/);
   assert.match(main, /claimRewardButton\.hidden = true/);
-  assert.match(styles, /width: min\(360px, 100%\)/);
-  assert.match(styles, /\.completion-icon img \{ display: block; width: 23px; height: 23px; \}/);
+  assert.match(styles, /width: min\(290px, calc\(100vw - 28px\)\)/);
+  assert.doesNotMatch(main.slice(main.indexOf('<div id="mission-complete"'), main.indexOf('<div id="tool-cursor"')), /completion-icon|sparkle\.svg/);
 });
 
 test("coleta credita recompensa uma única vez e mostra os dois caminhos seguintes", () => {
@@ -108,7 +108,8 @@ test("coleta credita recompensa uma única vez e mostra os dois caminhos seguint
 
 
 test("cartão de conclusão é compacto e não exibe ícone decorativo", () => {
-  assert.doesNotMatch(main, /completion-icon|sparkle\.svg/);
+  const modal = main.slice(main.indexOf('<div id="mission-complete"'), main.indexOf('<div id="tool-cursor"'));
+  assert.doesNotMatch(modal, /completion-icon|sparkle\.svg/);
   assert.match(styles, /width: min\(290px, calc\(100vw - 28px\)\)/);
   assert.match(styles, /padding: 16px 16px 14px/);
   assert.doesNotMatch(styles, /\.completion-icon/);
