@@ -362,7 +362,6 @@ hud.innerHTML = `
 
   <div id="mission-complete" class="mission-complete" role="dialog" aria-modal="true" aria-labelledby="mission-complete-title" hidden>
     <div class="completion-card">
-      <div class="completion-icon" aria-hidden="true"><img src="./images/icons/sparkle.svg" alt=""></div>
       <p class="completion-eyebrow">LAVA-JATO · SERVIÇO CONCLUÍDO</p>
       <h2 id="mission-complete-title">Missão completa!</h2>
       <p class="completion-copy" id="completion-copy">A lavagem foi finalizada. Sua recompensa está pronta para ser coletada.</p>
