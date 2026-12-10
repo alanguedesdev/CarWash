@@ -138,3 +138,14 @@ test("apresentação gira o veículo 360 graus lentamente antes de centralizá-l
   assert.match(main, /presentationDirector\.click\("#reset-car", 550\)/);
   assert.doesNotMatch(main, /carPivot\.rotation\.y = -0\.22/);
 });
+
+\ntest("lavagem demonstrativa percorre a região em faixas contínuas e usa passadas ampliadas", () => {
+  assert.match(main, /function buildPresentationWashPath\(marks\)/);
+  assert.match(main, /item\.y - row\.anchorY > 38/);
+  assert.match(main, /row\.items\.reverse\(\)/);
+  assert.match(main, /async function runPresentationWashPass\(path, tool, brushRadius\)/);
+  assert.match(main, /previous\.position\.clone\(\)\.lerp\(current\.position, t\)/);
+  assert.match(main, /\{ tool: "water", radius: 0\.72 \}/);
+  assert.match(main, /\{ tool: "soap", radius: 0\.9 \}/);
+  assert.match(main, /await runPresentationWashPass\(path, pass\.tool, pass\.radius\)/);
+});
