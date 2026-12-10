@@ -40,5 +40,5 @@ test("balde mantém um fluxo contínuo enquanto está em uso e encerra com fade"
   assert.match(audio, /if \(tool === "water"\) \{\s*this\.startWaterFlow\(\);\s*return;/);
   assert.match(main, /selectedTool === "water"\) gameAudio\.startWaterFlow\(\)/);
   assert.match(main, /function stopDragging\(\)[\s\S]*?gameAudio\.stopWaterFlow\(\)/);
-  assert.doesNotMatch(main, /gameAudio\.playTool\(selectedTool\);\s*\n\s*if \(selectedTool === "water"\)/);
+  assert.match(main, /if \(selectedTool === "water"\) gameAudio\.startWaterFlow\(\);\s*else gameAudio\.playTool\(selectedTool\);/);
 });
