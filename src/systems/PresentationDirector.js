@@ -21,10 +21,13 @@ export default class PresentationDirector {
     if (!rect.width || !rect.height) return false;
     const x = rect.left + rect.width / 2;
     const y = rect.top + rect.height / 2;
+    this.cursor.innerHTML = "<span></span>";
+    this.cursor.classList.add("is-moving");
     this.cursor.style.left = `${x}px`;
     this.cursor.style.top = `${y}px`;
     this.cursor.classList.toggle("is-pulsing", pulse);
-    await this.wait(420);
+    await this.wait(520);
+    this.cursor.classList.remove("is-moving");
     return true;
   }
 
@@ -41,6 +44,7 @@ export default class PresentationDirector {
 
   async point(x, y, pause = 85) {
     if (!this.cursor) return;
+    this.cursor.classList.remove("is-moving");
     this.cursor.style.left = `${x}px`;
     this.cursor.style.top = `${y}px`;
     this.cursor.classList.add("is-pulsing");
