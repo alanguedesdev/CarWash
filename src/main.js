@@ -408,7 +408,7 @@ const presentationStartButton = hud.querySelector("#presentation-start");
 const presentationDirector = new PresentationDirector({
   root: hud,
   cursor: presentationCursor,
-  speed: Number(new URLSearchParams(window.location.search).get("presentationSpeed")) || 1,
+  speed: Number(new URLSearchParams(window.location.search).get("presentationSpeed")) || 1.6,
 });
 if (presentationRequested) {
   career.stats.balance = 3000;
@@ -573,7 +573,7 @@ async function transitionTo(nextScene, label) {
   sceneTransition.classList.add("is-visible");
   await wait(500);
 
-  sceneManager.show(nextScene); activeScene=nextScene; carPivot.visible=nextScene==="wash"||nextScene==="delivery"; if(nextScene==="menu")updateMenuProgress(); hud.classList.toggle("scene-menu",nextScene==="menu"); hud.classList.toggle("scene-dialogue",nextScene==="dialogue"); hud.classList.toggle("scene-wash",nextScene==="wash"); hud.classList.toggle("scene-reception",nextScene==="reception"); hud.classList.toggle("scene-delivery",nextScene==="delivery");
+  sceneManager.show(nextScene); activeScene=nextScene; carPivot.visible=nextScene==="wash"||nextScene==="delivery"; if(nextScene!=="wash"){toolCursor.style.display="none";renderer.domElement.style.cursor="grab";} if(nextScene==="menu")updateMenuProgress(); hud.classList.toggle("scene-menu",nextScene==="menu"); hud.classList.toggle("scene-dialogue",nextScene==="dialogue"); hud.classList.toggle("scene-wash",nextScene==="wash"); hud.classList.toggle("scene-reception",nextScene==="reception"); hud.classList.toggle("scene-delivery",nextScene==="delivery");
 
   await wait(120);
   sceneTransition.classList.remove("is-visible");
@@ -684,7 +684,7 @@ function setTool(tool) {
     pressure: "shower",
   };
 
-  if (tool && icons[tool]) {
+  if (tool && icons[tool] && activeScene === "wash") {
     toolCursor.innerHTML = `<img src="./images/icons/${icons[tool]}.svg" alt="" aria-hidden="true">`;
     toolCursor.style.display = "block";
     renderer.domElement.style.cursor = "none";
@@ -896,7 +896,7 @@ renderer.domElement.addEventListener("pointerdown", (event) => {
 });
 
 renderer.domElement.addEventListener("pointermove", (event) => {
-  if (selectedTool) {
+  if (selectedTool && activeScene === "wash") {
     toolCursor.style.left = `${event.clientX}px`;
     toolCursor.style.top = `${event.clientY}px`;
   }
@@ -1016,6 +1016,7 @@ async function presentWash() {
   updateMission(surfaceEffects.getProgress());
 
   const toolIcons = { water: "bucket", soap: "soap", sponge: "sponge", cloth: "cloth" };
+  // O cursor ilustrado só representa ferramentas durante as passadas na lataria.
   for (const tool of ["water", "soap", "sponge", "water", "water"]) {
     const button = hud.querySelector('[data-tool="' + tool + '"]');
     if (button) await presentationDirector.click(button, 450);
@@ -1028,11 +1029,11 @@ async function presentWash() {
       const rect = renderer.domElement.getBoundingClientRect();
       const x = rect.left + ((projected.x + 1) / 2) * rect.width;
       const y = rect.top + ((1 - projected.y) / 2) * rect.height;
-      await presentationDirector.point(x, y, 18);
+      await presentationDirector.point(x, y, 70);
       surfaceEffects.applyToolAtPoint(mark.mesh, mark.position, mark.normal, tool, tool === "water" ? 0.58 : 0.82);
       updateMission(surfaceEffects.getProgress());
     }
-    await presentationDirector.wait(700);
+    await presentationDirector.wait(1200);
   }
   updateMission(surfaceEffects.getProgress());
   // A flanela é demonstrada como acabamento opcional: não altera a porcentagem.
@@ -1047,12 +1048,13 @@ async function presentWash() {
       await presentationDirector.point(
         rect.left + ((projected.x + 1) / 2) * rect.width,
         rect.top + ((1 - projected.y) / 2) * rect.height,
-        12
+        70
       );
       surfaceEffects.applyToolAtPoint(mark.mesh, mark.position, mark.normal, "cloth", 0.82);
     }
   }
   surfaceEffects.clearDemoWashResidue();
+  presentationCursor.innerHTML = "<span></span>";
   updateMission(surfaceEffects.getProgress());
   if (surfaceEffects.getProgress().remaining === 0 && surfaceEffects.getFoamCount() === 0) await finishMission();
   else throw new Error("A lavagem demonstrativa não atingiu 100% de limpeza.");
@@ -1114,7 +1116,8 @@ async function runPresentationDemo() {
     setMessage("A demonstração foi interrompida: " + error.message);
   } finally {
     presentationDirector.running = false;
-    presentationCursor.classList.remove("is-pulsing");
+    presentationCursor.classList.remove("is-pulsing", "is-moving");
+    presentationCursor.innerHTML = "<span></span>";
     presentationCursor.hidden = true;
     presentationStartButton.disabled = false;
     presentationStartButton.textContent = "▶ REINICIAR MODO APRESENTAÇÃO";

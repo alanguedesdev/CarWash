@@ -69,3 +69,18 @@ test("loja mantém acesso a todas as melhorias quando o conteúdo excede a altur
   assert.match(styles, /\.shop-panel\s*\{[^}]*max-height:\s*calc\(100dvh - 12px\)/s);
   assert.match(styles, /overscroll-behavior:\s*contain/);
 });
+
+
+test("cursor de ferramenta fica restrito à lavagem e cursor da apresentação volta ao neutro", () => {
+  assert.match(main, /nextScene!=="wash"\)\{toolCursor\.style\.display="none"/);
+  assert.match(main, /selectedTool && activeScene === "wash"/);
+  assert.ok(main.includes('presentationCursor.innerHTML = "<span></span>"'));
+  assert.ok(director.includes('this.cursor.innerHTML = "<span></span>"'));
+});
+
+test("modo apresentação usa ritmo mais lento e pausas maiores entre os pontos da lavagem", () => {
+  assert.match(main, /get\("presentationSpeed"\)\) \|\| 1\.6/);
+  assert.match(main, /presentationDirector\.point\(x, y, 70\)/);
+  assert.match(director, /await this\.wait\(520\)/);
+  assert.match(styles, /#presentation-cursor\.is-moving/);
+});
