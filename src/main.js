@@ -467,6 +467,7 @@ career.shopItems.addEventListener("click", (event) => {
   const item = button.closest(".shop-item");
   const name = item?.querySelector(".shop-item-title strong")?.textContent.replace(/^\\d+\\.\\s*/, "") || "melhoria";
   const icon = item?.querySelector(".shop-item-icon img")?.getAttribute("src")?.split("/").pop()?.replace(".svg", "") || "gift";
+  gameAudio.playUi("purchase");
   showPurchaseToast(name, icon);
 });
 
