@@ -678,6 +678,7 @@ async function finishMission() {
 }
 
 function setTool(tool) {
+  if (selectedTool === "water" && tool !== "water") gameAudio.stopWaterFlow();
   selectedTool = tool;
   surfaceEffects?.resetBrushPath();
 
@@ -748,7 +749,8 @@ function useTool(event) {
   if (activeScene !== "wash" || !selectedTool || !surfaceEffects || missionCompleted) return;
   const hit = getCarHit(event);
   if (!hit) return;
-  gameAudio.playTool(selectedTool);
+  if (selectedTool === "water") gameAudio.startWaterFlow();
+  else gameAudio.playTool(selectedTool);
 
   if (selectedTool === "water") {
     surfaceEffects.applyTool(hit, "water");
@@ -929,6 +931,7 @@ renderer.domElement.addEventListener("pointermove", (event) => {
 
 function stopDragging() {
   dragging = false;
+  gameAudio.stopWaterFlow();
   surfaceEffects?.resetBrushPath();
 }
 
@@ -1046,39 +1049,45 @@ function buildPresentationWashPath(marks) {
 
 async function runPresentationWashPass(path, tool, brushRadius) {
   if (!path.length) return;
-  const applyAt = async (mesh, point, normal) => {
-    if (presentationDirector.cancelled) return;
-    const worldPoint = point.clone().applyMatrix4(carModel.matrixWorld);
-    const projected = worldPoint.project(camera);
-    const rect = renderer.domElement.getBoundingClientRect();
-    const x = rect.left + ((projected.x + 1) / 2) * rect.width;
-    const y = rect.top + ((1 - projected.y) / 2) * rect.height;
-    await presentationDirector.point(x, y, 22);
-    gameAudio.playTool(tool);
-    surfaceEffects.applyToolAtPoint(mesh, point, normal, tool, brushRadius);
-    updateMission(surfaceEffects.getProgress());
-  };
+  if (tool === "water") gameAudio.startWaterFlow();
 
-  const first = path[0].mark;
-  await applyAt(first.mesh, first.position, first.normal);
-  for (let index = 1; index < path.length; index++) {
-    if (presentationDirector.cancelled) return;
-    const previous = path[index - 1].mark;
-    const current = path[index].mark;
-    if (previous.mesh !== current.mesh) {
-      await applyAt(current.mesh, current.position, current.normal);
-      continue;
-    }
+  try {
+    const applyAt = async (mesh, point, normal) => {
+      if (presentationDirector.cancelled) return;
+      const worldPoint = point.clone().applyMatrix4(carModel.matrixWorld);
+      const projected = worldPoint.project(camera);
+      const rect = renderer.domElement.getBoundingClientRect();
+      const x = rect.left + ((projected.x + 1) / 2) * rect.width;
+      const y = rect.top + ((1 - projected.y) / 2) * rect.height;
+      await presentationDirector.point(x, y, 22);
+      if (tool !== "water") gameAudio.playTool(tool);
+      surfaceEffects.applyToolAtPoint(mesh, point, normal, tool, brushRadius);
+      updateMission(surfaceEffects.getProgress());
+    };
 
-    const distance = previous.position.distanceTo(current.position);
-    const spacing = Math.max(0.08, brushRadius * 0.32);
-    const steps = Math.max(1, Math.ceil(distance / spacing));
-    for (let step = 1; step <= steps; step++) {
-      const t = step / steps;
-      const point = previous.position.clone().lerp(current.position, t);
-      const normal = previous.normal.clone().lerp(current.normal, t).normalize();
-      await applyAt(current.mesh, point, normal);
+    const first = path[0].mark;
+    await applyAt(first.mesh, first.position, first.normal);
+    for (let index = 1; index < path.length; index++) {
+      if (presentationDirector.cancelled) return;
+      const previous = path[index - 1].mark;
+      const current = path[index].mark;
+      if (previous.mesh !== current.mesh) {
+        await applyAt(current.mesh, current.position, current.normal);
+        continue;
+      }
+
+      const distance = previous.position.distanceTo(current.position);
+      const spacing = Math.max(0.08, brushRadius * 0.32);
+      const steps = Math.max(1, Math.ceil(distance / spacing));
+      for (let step = 1; step <= steps; step++) {
+        const t = step / steps;
+        const point = previous.position.clone().lerp(current.position, t);
+        const normal = previous.normal.clone().lerp(current.normal, t).normalize();
+        await applyAt(current.mesh, point, normal);
+      }
     }
+  } finally {
+    if (tool === "water") gameAudio.stopWaterFlow();
   }
 }
 
