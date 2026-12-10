@@ -9,6 +9,8 @@ export default class GameAudio {
     this.lastEffectAt = new Map();
     this.musicEnabled = true;
     this.waterFlow = null;
+    // Efeitos das ferramentas de lavagem desativados; música e feedback da interface permanecem ativos.
+    this.washEffectsEnabled = false;
   }
 
   start() {
@@ -206,7 +208,7 @@ export default class GameAudio {
 
   startWaterFlow() {
     const ctx = this.context;
-    if (!this.enabled || !ctx || ctx.state !== "running") return;
+    if (!this.washEffectsEnabled || !this.enabled || !ctx || ctx.state !== "running") return;
     if (this.waterFlow) return;
 
     const startedAt = ctx.currentTime;
@@ -280,7 +282,7 @@ export default class GameAudio {
   }
 
   playTool(tool) {
-    if (!this.enabled || !this.context || this.context.state !== "running") return;
+    if (!this.washEffectsEnabled || !this.enabled || !this.context || this.context.state !== "running") return;
     if (tool === "water") {
       this.startWaterFlow();
       return;
