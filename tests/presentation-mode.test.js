@@ -114,3 +114,19 @@ test("cartão de conclusão é compacto e não exibe ícone decorativo", () => {
   assert.match(styles, /padding: 16px 16px 14px/);
   assert.doesNotMatch(styles, /\.completion-icon/);
 });
+
+
+test("após coletar recompensa, exibe os botões de tela inicial e próxima lavagem", () => {
+  const handler = main.slice(main.indexOf('claimRewardButton.addEventListener'), main.indexOf('async function returnToMainMenu'));
+  assert.match(handler, /completionReceived\.hidden = false/);
+  assert.match(handler, /completionActions\.hidden = false/);
+  assert.match(main, /nextWashButton\.addEventListener\("click"/);
+  assert.match(main, /await openCustomerDialogue\(\)/);
+});
+
+test("roteiro demonstrativo segue para a próxima lavagem após a primeira recompensa", () => {
+  const firstClaim = main.indexOf('await presentationDirector.click("#claim-reward"');
+  const nextWash = main.indexOf('await presentationDirector.click("#next-wash"', firstClaim);
+  const secondWash = main.indexOf('await presentWash()', nextWash);
+  assert.ok(firstClaim >= 0 && nextWash > firstClaim && secondWash > nextWash);
+});

@@ -961,6 +961,7 @@ claimRewardButton.addEventListener("click", () => {
   completionCopy.textContent = "Seu trabalho foi concluído com sucesso. A recompensa já foi adicionada à sua carreira.";
   completionMoney.textContent = career.currency.format(rewardAmount);
   completionReceived.hidden = false;
+  completionActions.hidden = false;
   updateMenuProgress();
 });
 
